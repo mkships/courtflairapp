@@ -1,35 +1,23 @@
 import './site.js';
-import {indexScore, videoWeights, metrics} from './scoring.js';
-import {sequence} from './review.js';
+import {matches} from './matches.js';
 
-const $ = selector => document.querySelector(selector);
-// Start and bounce zones for the diagram, not line-call measurements.
-const zones = {
-  5: [42,192,557,109],
-  6: [598,100,178,190],
-  7: [74,217,467,75],
-  8: [608,26,72,124]
-};
-const steps = sequence.map(({shot, player, control, ratings}, i) => {
-  const button = document.createElement('button');
-  button.innerHTML = `<small>Shot 0${shot}</small><b>${player} <span>${indexScore(ratings)}</span></b><small>Control · ${control}</small>`;
-  button.onclick = () => showStep(i);
-  $('#sequence').append(button);
-  return button;
-});
-function showStep(i) {
-  const {shot, title, seen, read, ratings} = sequence[i];
-  steps.forEach((b,j) => b.setAttribute('aria-pressed', i === j));
-  const [x1,y1,x2,y2] = zones[shot];
-  for (const [key,value] of Object.entries({x1,y1,x2,y2})) $('#clay-direction').setAttribute(key,value);
-  $('#clay-origin').setAttribute('cx',x1);
-  $('#clay-origin').setAttribute('cy',y1);
-  $('#clay-bounce').setAttribute('transform',`translate(${x2} ${y2})`);
-  $('#shot-title').textContent = 'Shot '+shot+' · '+title;
-  $('#observed').textContent = seen;
-  $('#inferred').textContent = 'Tactical read · '+read;
-  $('#components').innerHTML = metrics.map((name,j) =>
-    `<dt>${name} · ${videoWeights[j]}%</dt><dd>${ratings[j]}</dd>`).join('')+
-    `<dt>Shot rating</dt><dd>${indexScore(ratings)}/100</dd>`;
+const library = document.querySelector('.match-library');
+for (const match of matches) {
+  const [a,b] = match.players;
+  const card = document.createElement('article');
+  card.id = match.id;
+  card.className = 'match-card '+match.surface;
+  card.innerHTML = `
+    <a class="cover" href="${match.path}?watch=1" aria-label="Play ${a} vs ${b}">
+      <img src="${match.cover}" alt="" width="1280" height="720">
+      <span class="match-play"><cf-icon name="play"></cf-icon>${match.duration}</span>
+    </a>
+    <div class="match-meta">
+      <p class="label">${match.event} · ${match.round}</p>
+      <span>${match.count} shots</span>
+    </div>
+    <h2>${a} <i>vs</i> ${b}</h2>
+    <p class="story">${match.story}</p>
+    <a class="btn dark" href="${match.path}" aria-label="Watch breakdown of ${a} vs ${b}">Watch breakdown <cf-icon name="arrow"></cf-icon></a>`;
+  library.append(card);
 }
-showStep(0);

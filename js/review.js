@@ -69,22 +69,6 @@ export function assess(example, style = 'neutral') {
   return {ratings:[placement, selection + delta, flight], advice};
 }
 
-// Final four live contacts, neutral for both players. Tactical reads carry no weight.
-export const sequence = [
-  {shot:5, player:'Alcaraz', control:'Balanced', ratings:[96,95,93], title:'Reset with depth',
-    seen:'Sinner’s backhand sends Alcaraz running. His forehand lands near the far baseline. He gets back toward centre.',
-    read:'The depth buys recovery time. Going through the middle could also limit Sinner’s angles, but it would move him less.'},
-  {shot:6, player:'Sinner', control:'Balanced', ratings:[76,81,81], title:'A shorter reply',
-    seen:'Sinner hits from behind the baseline. His crosscourt forehand lands just beyond the service line.',
-    read:'The diagonal offers margin under pressure. The shorter bounce gives Alcaraz time to set up. A deeper central ball could narrow his options.'},
-  {shot:7, player:'Alcaraz', control:'Alcaraz', ratings:[97,95,95], title:'Attack the angle',
-    seen:'Alcaraz sets his feet and sends a shorter forehand close to the sideline. Sinner runs outside the singles court.',
-    read:'The reset on shot 5 made this attack possible. Another deep ball through the middle would give Sinner less ground to cover.'},
-  {shot:8, player:'Sinner', control:'Alcaraz', ratings:[26,86,74], title:'A sound choice lands long',
-    seen:'Sinner reaches the ball on the run. His forehand goes back through the middle and lands beyond the baseline.',
-    read:'The middle gives him room on both sides. That explains the 86 for selection. A shorter target adds margin but might let Alcaraz step in.'}
-];
-
 export function reviewPrompt({player, plans, focus, question, scores, overlay}) {
   const styles = Object.entries(plans).map(([who, key]) => {
     const [name, goal] = profiles[key] ?? profiles.neutral;

@@ -10,20 +10,21 @@ const landings = [
 // Even-numbered shots travel to the left half of the court.
 export function court(shot) {
   const i = shot.id - 1;
-  const [x, y] = landings[i];
-  const startX = shot.player === 'Nadal' ? 107 : 893;
-  const startY = i ? landings[i-1][1] : 250;
+  const [x, y] = shot.zone ? shot.zone.slice(2) : landings[i];
+  const clay = !!shot.zone;
+  const startX = clay ? shot.zone[0] : shot.player === 'Nadal' ? 107 : 893;
+  const startY = clay ? shot.zone[1] : i ? landings[i-1][1] : 250;
   return `<svg role="img" aria-label="Illustrative court. Shot ${shot.id}, ${shot.player}, ${shot.direction}" viewBox="0 0 1000 450">
-    <rect width="1000" height="450" fill="#0c293e"/>
+    <rect width="1000" height="450" fill="${clay ? '#934229' : '#0c293e'}"/>
     <g fill="none" stroke="#e5faff" stroke-width="3">
-      <path fill="#295d91" d="M144 45h712v360H144z"/>
+      <path fill="${clay ? '#c56a44' : '#295d91'}" d="M144 45h712v360H144z"/>
       <path d="M144 90h712M144 360h712M308 90v270M692 90v270M308 225h384"/>
       <path stroke="#09243b" stroke-width="13" d="M500 31v388"/>
       <path d="M500 31v388"/>
     </g>
     <g fill="white" font-family="Arial,sans-serif" font-size="21" font-weight="bold" letter-spacing="3" text-anchor="middle">
-      <text transform="translate(48 225) rotate(-90)">NADAL</text>
-      <text transform="translate(952 225) rotate(90)">FEDERER</text>
+      <text transform="translate(48 225) rotate(-90)">${clay ? 'ALCARAZ' : 'NADAL'}</text>
+      <text transform="translate(952 225) rotate(90)">${clay ? 'SINNER' : 'FEDERER'}</text>
     </g>
     <g stroke="#dafa51" fill="none">
       <path d="M${startX} ${startY}L${x} ${y}" stroke-dasharray="10 7" stroke-width="4"/>
@@ -35,7 +36,7 @@ export function court(shot) {
 }
 
 // Use the recording and stills in /media when they are deployed; otherwise fall back to the diagrams.
-export const hasMedia = !!document.querySelector('.feature, video') && await fetch('/media/rally.mp4',{method:'HEAD'})
+export const hasMedia = !!document.querySelector('.feature, .challenge video') && await fetch('/media/rally.mp4',{method:'HEAD'})
   .then(r => r.ok && r.headers.get('content-type')?.startsWith('video/')).catch(() => false);
 
 export function mountReplay(video) {
@@ -58,8 +59,7 @@ export function mountReplay(video) {
     video.hidden = false;
     diagram.hidden = true;
     video.onerror = useDiagram;
-    // The analysis poster shows a later rating. Start the shot viewer on the actual first frame.
-    if (!video.closest('.viewer')) video.poster = '/media/analysis.webp';
+    video.poster = '/media/analysis.webp';
     video.src = '/media/rally.mp4';
   } else useDiagram();
   return show;

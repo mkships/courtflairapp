@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {indexScore} from '../js/scoring.js';
-import {profiles, examples, assess, sequence, reviewPrompt} from '../js/review.js';
+import {profiles, examples, assess, reviewPrompt} from '../js/review.js';
 
 test('style only affects selection, and every adjustment has a rationale', () => {
   for (const shot of examples) {
@@ -20,8 +20,7 @@ test('style only affects selection, and every adjustment has a rationale', () =>
   }
   assert.equal(assess(examples.at(-1),'hybrid').ratings[1],92);
 });
-test('Paris stays neutral and incomplete rows get no total', () => {
-  assert.deepEqual(sequence.map(s=>indexScore(s.ratings)),[95,79,96,59]);
+test('incomplete rows get no total', () => {
   for(const row of [[40,80],[40,null,80],[40,NaN,80],[20,,90],[100,101,70]]) assert.equal(indexScore(row),null);
 });
 test('review handles independent profiles and optional ratings and replay', () => {
