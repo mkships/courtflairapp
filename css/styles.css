@@ -85,7 +85,7 @@ body{padding-bottom:var(--dock-h, 220px)}
 .board{margin-bottom:12px; border-radius:var(--radius); background:var(--board); color:var(--board-ink); padding:10px 18px; display:grid; grid-template-columns:1fr auto auto; gap:0 18px; align-items:center}
 .board .who{font-weight:600; font-size:14px; display:flex; align-items:center; gap:8px; min-width:0; padding-block:3px}
 .bsty{display:inline-flex; cursor:help}
-.bsty .sicon.sm{width:26px; height:17px} .bsty .sicon.sm svg{width:24px; height:15px}
+.bsty .sicon.sm{width:22px; height:22px} .bsty .sicon.sm svg{width:22px; height:22px}
 .dot{width:9px; height:9px; border-radius:50%; flex:none}
 .dot.you{background:#fff} .dot.them{background:#F29A57}
 .srv{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--ball); vertical-align:middle}
@@ -268,10 +268,10 @@ svg#court{display:block; width:100%; height:auto; max-height:max(440px, calc(100
 .side .sub{font-size:13px; color:var(--ink-3); margin:-8px 0 12px}
 
 /* ===== Style icons: the glyph alone, in the style's color ===== */
-.sicon{display:inline-grid; place-items:center; width:30px; height:20px; flex:none}
-.sicon svg{width:30px; height:19px; overflow:visible}
-.sicon.sm{width:22px; height:15px} .sicon.sm svg{width:20px; height:12px}
-.meter .sicon{width:34px; height:24px} .meter .sicon svg{width:33px; height:21px}
+.sicon{display:inline-grid; place-items:center; width:28px; height:28px; flex:none}
+.sicon svg{width:28px; height:28px; overflow:visible}
+.sicon.sm{width:20px; height:20px} .sicon.sm svg{width:20px; height:20px}
+.meter .sicon{width:32px; height:32px} .meter .sicon svg{width:32px; height:32px}
 .sicon.s-agg{color:var(--s-agg)} .sicon.s-all{color:var(--s-all)} .sicon.s-cp{color:var(--s-cp)} .sicon.s-moon{color:var(--s-moon)} .sicon.s-rand{color:var(--ink-2)}
 .sicon.s-rand cf-icon{width:15px; height:15px}
 .board .sicon.s-agg{color:#F27A86} .board .sicon.s-all{color:#4FC7A6} .board .sicon.s-cp{color:#F0B454} .board .sicon.s-moon{color:#B497F0}
@@ -294,8 +294,8 @@ h3.sec{margin-top:26px; font-size:15px}
 .styles input:checked + label::after{border:6px solid var(--sc, var(--accent))}
 .styles input:focus-visible + label{outline:3px solid var(--accent); outline-offset:2px}
 .styles > div:has(#style-agg){--sc:var(--s-agg)} .styles > div:has(#style-all){--sc:var(--s-all)} .styles > div:has(#style-cp){--sc:var(--s-cp)} .styles > div:has(#style-moon){--sc:var(--s-moon)}
-.styles label .sicon{width:36px; height:26px; margin-top:1px}
-.styles label .sicon svg{width:33px; height:21px}
+.styles label .sicon{width:44px; height:44px; margin-top:0}
+.styles label .sicon svg{width:44px; height:44px}
 .styles label b{display:block; font-size:15px; font-weight:700; font-variation-settings:'wdth' 110; color:var(--ink)}
 .styles label span{font-size:13px; color:var(--ink-2); line-height:1.4}
 .opps{display:inline-grid; grid-auto-flow:column; grid-auto-columns:auto; max-width:100%; gap:1px; background:var(--line-2); border:1px solid var(--line-2); border-radius:10px; overflow:hidden}
@@ -367,4 +367,4 @@ tr:last-child td{border-bottom:0}
 .rand input:checked + label{background:var(--ink); border-color:var(--ink); color:var(--surface)}
 .rand input:focus-visible + label{outline:3px solid var(--accent); outline-offset:2px}
 @media (max-width:560px){ #oppPick{grid-template-columns:repeat(2,minmax(0,1fr))} }
-#oppPick .sicon.sm{width:34px; height:22px} #oppPick .sicon.sm svg{width:32px; height:20px}
+#oppPick .sicon.sm{width:32px; height:32px} #oppPick .sicon.sm svg{width:32px; height:32px}

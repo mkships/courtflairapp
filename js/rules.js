@@ -83,27 +83,36 @@ const RULES = {
 };
 
 const STYLES = {
-  agg:  { name:'Aggressive Baseliner', lower:'aggressive baseliner', blurb:'Stands on the baseline, takes the ball early and hits hard to the corners. Comes in only to finish.', short:'Takes the ball early and hits hard to the corners.' },
-  all:  { name:'All-Court', lower:'all-court player', blurb:'Mixes slice, angles and drop shots, then follows any short ball to the net to volley.', short:'Mixes slice, angles and drops, then comes to the net.' },
-  cp:   { name:'Counterpuncher', lower:'counterpuncher', blurb:'Holds the baseline, gets every ball back deep and uses your pace against you. Passes and lobs anyone who comes in.', short:'Gets every ball back deep and uses your pace.' },
-  moon: { name:'Moonballer', lower:'moonballer', blurb:'Stands well behind the baseline and loops the ball high with heavy topspin, so you have to hit it above your shoulders.', short:'Loops high and heavy from well behind the baseline.' }
+  agg:  { name:'Aggressive Baseliner', lower:'aggressive baseliner', blurb:'Takes the ball early and hits hard to the corners.', short:'Takes the ball early and hits hard to the corners.' },
+  all:  { name:'All-Court', lower:'all-court player', blurb:'Mixes slice, angles and drops, then comes to the net.', short:'Mixes slice, angles and drops, then comes to the net.' },
+  cp:   { name:'Counterpuncher', lower:'counterpuncher', blurb:'Gets every ball back deep and uses your pace.', short:'Gets every ball back deep and uses your pace.' },
+  moon: { name:'Moonballer', lower:'moonballer', blurb:'Loops high and heavy from well behind the baseline.', short:'Loops high and heavy from well behind the baseline.' }
 };
 
-/* Style icons: a side view of each style's signature ball.
-   Thin line = the ground, short post = the net, dot = the ball. You hit from the left. */
+/* Style icons: a player figure in the pose that sums up each style, hitting toward the right.
+   Thick strokes are the body, the thin oval is the racquet, the dot is the ball. */
 function styleIcon(k, size = ''){
-  const base = '<path d="M2 19H34" stroke-width="1.5" opacity=".4"/><path d="M18 19V13" stroke-width="2"/>';
+  const head = (x, y) => `<circle cx="${x}" cy="${y}" r="2.7" fill="currentColor" stroke="none"/>`;
+  const ball = (x, y) => `<circle cx="${x}" cy="${y}" r="1.7" fill="currentColor" stroke="none"/>`;
+  const racquet = (x, y, turn) => `<ellipse cx="${x}" cy="${y}" rx="2.7" ry="3.7" transform="rotate(${turn} ${x} ${y})" stroke-width="1.5"/>`;
   const art = {
-    // flat and fast, low over the net, with speed marks behind it
-    agg:  '<path d="M9.5 11.4L29.4 13.1" stroke-width="2.2"/><path d="M2 9.2H6.5M.8 12H5.5M2.6 14.8H6.5" stroke-width="1.5" opacity=".55"/><circle cx="31.6" cy="13.3" r="2.4" fill="currentColor" stroke="none"/>',
-    // a run forward to the net, then a volley angled down into the court
-    all:  '<path d="M2.5 16.2H11.5" stroke-width="1.6" stroke-dasharray="2 1.6"/><path d="M9.8 13.8L12.6 16.2L9.8 18.6" stroke-width="1.6"/><path d="M15.2 8.4L27 15.4" stroke-width="2.2"/><circle cx="28.9" cy="16.4" r="2.4" fill="currentColor" stroke="none"/>',
-    // their ball comes in (dashed), meets the racquet and goes straight back, low
-    cp:   '<path d="M30 4.6L8.6 11.6" stroke-width="1.6" stroke-dasharray="2 1.6" opacity=".7"/><path d="M6 7.6V16.4" stroke-width="2.4"/><path d="M8.6 12.6L29.2 15.4" stroke-width="2.2"/><circle cx="31.4" cy="15.7" r="2.4" fill="currentColor" stroke="none"/>',
-    // one tall arc that lands deep
-    moon: '<path d="M4 17.4Q18 -9 31 15.6" stroke-width="2.2"/><circle cx="31.8" cy="16.4" r="2.4" fill="currentColor" stroke="none"/>'
+    // leaning into a forehand drive, racquet through the ball at hip height
+    agg:  head(13.5,6.2) + '<path d="M15 10.8L12.2 19M12.2 19L8 23.5L5 29M12.2 19L17 23.2L17.5 29M15 11L9.2 14.4M15 11L21.6 13.8"/>'
+          + '<path d="M21.6 13.8L24 12.6" stroke-width="1.8"/>' + racquet(26.6,11.2,62) + ball(30.2,17.6)
+          + '<path d="M22.5 19.2H26.5M24 21.8H27.5" stroke-width="1.3" opacity=".55"/>',
+    // lunging forward to volley, racquet up in front, right at the net
+    all:  head(13,6.6) + '<path d="M14.2 11L12.6 18.6M12.6 18.6L18.4 22.4L19.4 29M12.6 18.6L7.6 23.6L3.6 28.4M14.2 11L9.4 14.6M14.2 11L20 10.6"/>'
+          + '<path d="M20 10.6L21.8 9" stroke-width="1.8"/>' + racquet(23.8,6.4,28) + ball(27.2,3.4)
+          + '<path d="M29.8 19V29" stroke-width="2" opacity=".55"/>',
+    // stretched low and wide, racquet reaching out to dig the ball back
+    cp:   head(11.6,10.4) + '<path d="M13.6 14.2L10 20.6M10 20.6L3 28.8M10 20.6L16.6 23.2L16.4 29M13.6 14.2L8 15.6M13.6 14.2L21.4 18"/>'
+          + '<path d="M21.4 18L23.6 19" stroke-width="1.8"/>' + racquet(26.8,20.6,-66) + ball(30.4,15.4),
+    // upright, swinging up to a high finish, with the ball looping away
+    moon: head(8.6,10) + '<path d="M8.8 14L8.8 21M8.8 21L5.6 29M8.8 21L12.2 29M8.8 14.4L5 18.4M8.8 14.4L13 9.2"/>'
+          + '<path d="M13 9.2L14.2 7.4" stroke-width="1.8"/>' + racquet(15.8,4.6,32)
+          + '<path d="M19.4 7.4Q26.6 -2.4 29.8 13.6" stroke-width="1.5" stroke-dasharray="2 2" opacity=".7"/>' + ball(30,16.2)
   }[k];
-  return `<span class="sicon ${size} s-${k}" aria-hidden="true"><svg viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${base}${art}</svg></span>`;
+  return `<span class="sicon ${size} s-${k}" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">${art}</svg></span>`;
 }
 
 const INTENT = {
