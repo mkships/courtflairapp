@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CourtFlair Lab · Analyse a tennis rally with Astra</title>
-  <meta name="description" content="A practical guide to reviewing your tennis footage with AI, including a reusable prompt and a worked example.">
+  <title>CourtFlair Lab · CourtFlair</title>
+  <meta name="description" content="Create a tennis video review prompt for your AI chat, or download a reusable CourtFlair review skill.">
   <meta name="theme-color" content="#0e3528">
-  <meta property="og:title" content="CourtFlair Lab · Analyse a tennis rally with Astra">
-  <meta property="og:description" content="A practical guide to reviewing your tennis footage with AI, including a reusable prompt and a worked example.">
+  <meta property="og:title" content="CourtFlair Lab · CourtFlair">
+  <meta property="og:description" content="Create a tennis video review prompt for your AI chat, or download a reusable CourtFlair review skill.">
   <meta property="og:image" content="https://courtflair.vercel.app/court.svg">
   <meta property="og:url" content="https://courtflair.vercel.app/lab">
   <meta name="twitter:card" content="summary_large_image">
@@ -22,36 +22,50 @@
 <a href="#main" class="skip">Skip to content</a>
 <header></header>
 <main id="main">
-
-  <article class="wrap article lab">
-    <p class="label">CourtFlair Lab / Field notes 01</p>
-    <h1>How we analysed a 26-shot rally <em>with Astra</em></h1>
-    <p class="lead">Everyone remembers the winner. We wanted to know which shots gave Federer the chance to hit it.</p>
-    <figure><a href="/classics/federer-nadal-ao-2017#shot-24"><span id="example-shot"></span></a>
-      <figcaption>Australian Open 2017 · Shot 24 of 26 · <a href="/classics/federer-nadal-ao-2017#shot-24">Explore the sequence →</a></figcaption>
-    </figure>
-    <h2>Look two shots earlier</h2>
-    <p>On shot 24, Federer takes the ball early and sends Nadal wide. Nadal redirects the ball crosscourt. That leaves a lane down the line for the winner. Watching the last shot alone hides the work it took to open that space.</p>
-    <h2>How we built the replay</h2>
-    <p>We used Astra to help review the footage and write code for the overlay. We marked contacts and bounces, checked the ball track against individual frames and used court lines to estimate the path. The 3D replay reconstructs the flight between those observations.</p>
-    <p>We then rated each shot for placement, selection and trajectory using the <a href="/index">CourtFlair Index</a>. Those ratings are interpretations. A single camera leaves room for uncertainty about depth, spin, height and speed.</p>
-    <h2>Try it with your own point</h2>
-    <ol>
-      <li><b>Pick one rally.</b> Trim the clip from just before the serve to the end of the point. A steady view of both baselines helps. Use footage you have permission to share.</li>
-      <li><b>Start with the contacts.</b> Attach the clip in a video-capable AI chat. If the tool only accepts images, supply time-stamped frames at contact and bounce instead.</li>
-      <li><b>Check the first pass.</b> Count the shots yourself. Correct missed contacts or player mix-ups before asking for tactical feedback.</li>
-    </ol>
-    <div class="prompt">
-      <div class="between"><h3>Rally review prompt</h3><button class="btn lime" id="copy"><cf-icon name="copy"></cf-icon>Copy prompt</button></div>
-      <p id="prompt">I’m the player nearest the camera at the start. Review this tennis point shot by shot. First list the visible contacts and bounces with timestamps, player, stroke and landing zone. Flag anything you can’t see. Wait for me to confirm the sequence.
-
-Then identify the moment the advantage changed. Explain how positioning, shot choice and recovery affected the next ball. For each clear shot, suggest subjective ratings out of 100 for placement (40%), selection (35%) and trajectory (25%). Give the weighted average and a short reason. Leave uncertain ratings blank. Don’t invent spin, speed or exact height.
-
-Finish with one alternative I could have tried and one drill I can practise next time.</p>
+  <div class="wrap lab">
+    <div class="lab-title">
+      <p class="kicker"><cf-icon name="lab"></cf-icon>CourtFlair Lab</p>
+      <h1>Review a rally</h1>
+      <p>Choose what to look for. Copy the prompt into a video-capable AI chat and attach your clip there.</p>
     </div>
-    <p>Change the first line if you started at the far baseline. Take one suggestion back to the court and see whether it changes your next point.</p>
-    <div class="actions"><a class="btn dark" href="/classics/federer-nadal-ao-2017/play">Play the Rally <cf-icon name="arrow"></cf-icon></a></div>
-  </article>
+    <section class="builder" aria-label="Rally review prompt builder">
+      <div class="settings">
+        <label for="player">Who should the review focus on?</label>
+        <select id="player">
+          <option value="near">Me, starting near the camera</option>
+          <option value="far">Me, starting at the far end</option>
+          <option value="both">Both players</option>
+        </select>
+        <fieldset><legend>What do you want to review?</legend>
+          <label><input type="radio" name="focus" value="point" checked>Full point</label>
+          <label><input type="radio" name="focus" value="serve">Serve + 1</label>
+          <label><input type="radio" name="focus" value="recovery">Court position</label>
+          <label><input type="radio" name="focus" value="choice">Shot selection</label>
+        </fieldset>
+        <label for="question">Ask about a shot <span>(optional)</span></label>
+        <textarea id="question" rows="3" maxlength="500" placeholder="Should I have come in behind my second forehand?"></textarea>
+        <label class="check"><input id="ratings" type="checkbox" checked> Include CourtFlair Index scores</label>
+        <label class="check"><input id="overlay" type="checkbox"> Request an annotated video</label>
+        <small id="export-note" hidden>Requires an AI tool that can edit video. Otherwise you’ll get a list of edits with timestamps.</small>
+      </div>
+      <div class="output">
+        <div class="between"><b>Your prompt</b><button class="textlink" id="reset">Reset</button></div>
+        <div tabindex="0" id="prompt" role="region" aria-label="Generated prompt"></div>
+        <button class="btn lime" id="copy"><cf-icon name="copy"></cf-icon>Copy prompt</button>
+      </div>
+    </section>
+    <section class="skill">
+      <div>
+        <h2>Review clips regularly?</h2>
+        <p>Use the reusable skill for a shot chart, tactical notes and a drill. The download includes the full review instructions. Your selections above only change the prompt.</p>
+        <details><summary>How to use the skill <cf-icon name="down"></cf-icon></summary>
+          <p>In a tool that supports Agent Skills, save the file inside a <code>courtflair-review</code> folder in its skills directory. Attach your video or time-stamped frames and ask it to use <code>courtflair-review</code>. Tell it which player to follow.</p>
+        </details>
+      </div>
+      <a class="btn dark" href="/lab/courtflair-review/SKILL.md" download="SKILL.md"><cf-icon name="download"></cf-icon>Download SKILL.md</a>
+    </section>
+    <p class="fine">Your clips stay off this site. CourtFlair only builds the prompt. Only share footage you have permission to use. <a href="/index">How video scoring works</a></p>
+  </div>
 </main>
 <footer></footer>
 </body>

@@ -1,6 +1,7 @@
 import {mountReplay} from './court.js';
 import {copyText} from './site.js';
-import {shots, metrics} from './ao2017.js';
+import {shots} from './ao2017.js';
+import {metrics} from './scoring.js';
 
 const $ = selector => document.querySelector(selector);
 const video = $('video');

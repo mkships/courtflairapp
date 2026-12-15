@@ -1,5 +1,8 @@
 /* CourtFlair: geometry, scoring, simulation, rendering and input. Reads RULES, STYLES and the note tables from rules.js. */
 
+import {rankStyles, applyStyle, profile} from './dna.js';
+import {dnaScore, dnaWeights} from './scoring.js';
+
 /* ============ geometry (feet; opponent baseline y=0, net y=39, your baseline y=78) ============ */
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const rand = (a,b) => a + Math.random()*(b-a);
@@ -180,8 +183,7 @@ function evaluate(dec, ctx, style){
   for (const s of Object.keys(STYLES)) styleAll[s] = scoreStyle(s, dec, intent, ctx);
   const Sx = styleAll[style];
   const M = scoreMatchup(ctx.oppStyle, dec, intent);
-  const W = RULES.weights;
-  const total = Math.round(F.score*W.fundamentals + Sx.score*W.style + M.score*W.matchup);
+  const total = dnaScore([F.score, Sx.score, M.score]);
   return { intent, total, F, S: Sx, M, styleAll, idealRec: rc.ideal };
 }
 
@@ -210,7 +212,7 @@ const tone = s => s >= 75 ? 'g' : s >= 50 ? 'm' : 'b';
 
 /* ============ match state ============ */
 const S = {
-  phase: 'setup', style: 'agg', oppChoice: 'random', oppStyle: 'moon',
+  phase: 'setup', discover: true, style: 'all', oppChoice: 'random', oppStyle: 'moon',
   score: { me: 0, opp: 0 }, point: 1, rally: 0,
   me: { x: 18, y: 79 }, opp: { x: 18, y: 0.5 }, sit: null,
   mode: 'serve', serve: null,
@@ -457,8 +459,7 @@ function evaluateServe(dec, ctx, style){
   const styleAll = {};
   for (const k of Object.keys(STYLES)) styleAll[k] = scoreServeStyle(k, t, no, band);
   const M = scoreServeMatchup(ctx.oppStyle, t, pl, bh, band);
-  const W = RULES.weights;
-  const total = Math.round(F.score*W.fundamentals + styleAll[style].score*W.style + M.score*W.matchup);
+  const total = dnaScore([F.score, styleAll[style].score, M.score]);
   return { intent: 'serve_' + t, total, F, S: styleAll[style], M, styleAll, idealRec: { x: ideal, y: dec.rec.y }, retFrom: retC };
 }
 function findBestServe(ctx, style){
@@ -504,16 +505,27 @@ function setupMyServe(){
   S.ball = handBall('me');
 }
 
+function recordDecision(rec, ctx){
+  const serve = rec.kind === 'serve';
+  rec.alternatives = {};
+  for (const style of (S.discover ? Object.keys(STYLES) : [S.style])){
+    const best = serve ? findBestServe(ctx,style) : findBest(ctx,style);
+    const desc = serve ? describeServe(best.dec,ctx.serve.no,ctx.serve.side) : describe(best.dec,rec.kind);
+    rec.alternatives[style] = {desc, total:best.ev.total};
+  }
+  S.decisions.push(rec);
+  if (S.discover) S.style = rankStyles(S.decisions)[0].key;
+  applyStyle(S.decisions, S.style);
+  S.last = rec;
+}
+
 async function playServe(){
   if (S.busy || S.phase !== 'play' || !S.sel.target || !S.sel.type || !S.sel.rec) return;
   S.busy = true;
   const ctx = ctxNow(), no = S.serve.no, sd = S.serve.side;
   const dec = { target: { ...S.sel.target }, type: S.sel.type, rec: { ...S.sel.rec }, place: S.sel.place };
   const ev = evaluateServe(dec, ctx, S.style);
-  const best = findBestServe(ctx, S.style);
-  const rec = { point: S.point, kind: 'serve', serveNo: no, desc: describeServe(dec, no, sd), intent: ev.intent, ev,
-    best: { desc: describeServe(best.dec, no, sd), total: best.ev.total } };
-  S.decisions.push(rec); S.last = rec;
+  recordDecision({point:S.point, kind:'serve', serveNo:no, desc:describeServe(dec,no,sd), intent:ev.intent, ev}, ctx);
   S.sel = emptySel(); S.hoverZone = null;
   S.lastAim = { from: ev.retFrom, ideal: ev.idealRec };
   S.anim = true; render();
@@ -581,7 +593,7 @@ async function runOppServe(){
       return finishPoint('me', `Double fault: their second serve goes ${where}.`);
     }
     const bh = isBH(sd, c.place);
-    const p = servePressure(c.type, c.place, no, bh, S.style);
+    const p = servePressure(c.type, c.place, no, bh, S.discover ? null : S.style);
     const contact = serveReturnContact(from, land, S.me.y, c.type, c.place);
     const ace = Math.random() < aceP(p, c.type);
     const me0 = { ...S.me }, opp0 = { ...S.opp };
@@ -636,12 +648,9 @@ async function playShot(){
   const ctx = ctxNow();
   const dec = { target: { ...S.sel.target }, type: S.sel.type, rec: { ...S.sel.rec } };
   const ev = evaluate(dec, ctx, S.style);
-  const best = findBest(ctx, S.style);
-  const rec = {
-    point: S.point, kind: ctx.sit.kind, isReturn: !!ctx.sit.isReturn, desc: describe(dec, ctx.sit.kind), intent: ev.intent, ev,
-    best: { desc: describe(best.dec, ctx.sit.kind), total: best.ev.total }
-  };
-  S.decisions.push(rec); S.last = rec; S.rally++;
+  recordDecision({point:S.point, kind:ctx.sit.kind, isReturn:!!ctx.sit.isReturn,
+    desc:describe(dec,ctx.sit.kind), intent:ev.intent, ev}, ctx);
+  S.rally++;
   S.sel = { target: null, zone: null, type: null, rec: null }; S.hoverZone = null;
   S.lastAim = { from: dec.target, ideal: ev.idealRec, y: dec.rec.y };
 
@@ -723,7 +732,13 @@ function finishPoint(who, msg){
   S.phase = (Math.max(me, opp) >= 7 && Math.abs(me - opp) >= 2) ? 'over' : 'between';
   S.busy = false;
   if (who === 'me'){ Sound.win(); cheer(); } else Sound.lose();
-  if (S.phase === 'over') setTimeout(() => { S.reportOpen = true; render(); }, 1300);
+  if (S.phase === 'over'){
+    const match = S.decisions;
+    $('#report').scrollTop = 0;
+    setTimeout(() => {
+      if (match === S.decisions && !S.setupOpen && !S.reportOpen){ S.reportOpen = true; render(); }
+    }, 1300);
+  }
   render();
 }
 
@@ -732,10 +747,14 @@ function nextPoint(){ S.point++; S.phase = 'play'; beginPoint(); render(); }
 function startMatch(){
   Sound.init();
   S.matchStarted = true; S.setupOpen = false; S.reportOpen = false;
+  S.discover = $('#discover').checked;
+  S.style = S.discover ? 'all' : $('#stylePick :checked').value;
+  S.oppChoice = $('#oppPick :checked').value;
+  S.mode = $('#modePick :checked').value;
   S.oppStyle = S.oppChoice === 'random' ? pick(Object.keys(STYLES)) : S.oppChoice;
   S.score = { me: 0, opp: 0 }; S.point = 1; S.decisions = []; S.last = null;
   S.phase = 'play'; beginPoint(); render();
-  try { localStorage.setItem('courtFlair.style', S.style); } catch (e) {}
+  try { if (!S.discover) localStorage.setItem('courtFlair.style', S.style); } catch (e) {}
 }
 
 /* ============ rendering ============ */
@@ -752,7 +771,7 @@ function renderBoard(){
   const setup = S.phase === 'setup';
   const a = avg(S.decisions.map(d => d.ev.total));
   $('#board').innerHTML = `
-    <div class="who"><span class="dot you"></span>You${bsty(S.style)}${srv('me')}</div>
+    <div class="who"><span class="dot you"></span>You${S.discover ? '' : bsty(S.style)}${srv('me')}</div>
     <div class="pts">${S.score.me}</div>
     <div class="serve"><span>Decisions</span><strong>${S.decisions.length ? a + '%' : '—'}</strong></div>
     <div class="who"><span class="dot them"></span>Opponent${bsty(setup ? (S.oppChoice === 'random' ? null : S.oppChoice) : S.oppStyle)}${srv('opp')}</div>
@@ -1031,7 +1050,7 @@ function renderControls(){
   go.classList.remove('alt');
   if (S.phase === 'setup'){ go.textContent = 'Set up match'; go.disabled = false; go.classList.add('alt'); }
   else if (S.phase === 'between'){ go.textContent = 'Next point'; go.disabled = false; go.classList.add('alt'); }
-  else if (S.phase === 'over'){ go.textContent = 'See match report'; go.disabled = false; go.classList.add('alt'); }
+  else if (S.phase === 'over'){ go.textContent = 'View Tennis DNA'; go.disabled = false; go.classList.add('alt'); }
   else if (S.dockCollapsed && playing && !(S.sel.target && S.sel.type && S.sel.rec)){ go.textContent = 'Show controls'; go.disabled = false; go.classList.add('alt'); }
   else { go.textContent = S.busy ? (kind === 'receive' ? 'They are serving…' : 'Ball in play…') : kind === 'serve' ? 'Serve' : 'Play shot'; go.disabled = !(playing && S.sel.target && S.sel.type && S.sel.rec); }
 }
@@ -1061,18 +1080,19 @@ function sitText(){
 function renderCoach(){
   const ph = S.phase;
   $('#setupModal').hidden = !S.setupOpen;
+  $('#settingsBtn').disabled = S.busy;
   $('#resume').hidden = !(S.matchStarted && ph !== 'over');
-  $('#startLabel').innerHTML = S.matchStarted ? '<span class="lg">Start new match</span><span class="sh">New match</span>' : 'Start match';
+  $('#startLabel').innerHTML = S.matchStarted ? '<span class="lg">Start new match</span><span class="sh">New match</span>' : 'Start tiebreak';
   $('#reportModal').hidden = !(S.reportOpen && ph === 'over');
   if (S.reportOpen && ph === 'over') renderReport();
 
   if (S.last) renderFeedback(S.last);
-  else $('#feedback').innerHTML = '<h3>Last decision</h3><p class="muted">Each decision is scored here on fundamentals, fit with your style and the matchup, next to the best option for your style.</p>';
+  else $('#feedback').innerHTML = '<h3>Last decision</h3><p class="muted">Choose a target, a shot and a recovery position. See how your plan fits the situation and your opponent.</p>';
 
   if (S.decisions.length && S.guideOpen && !S.guidePref && !S.guideAuto){ S.guideAuto = true; setGuide(false, false); }
   renderPointCard();
   if (S.decisions.length) renderMeter($('#meter'));
-  else $('#meter').innerHTML = '<h3>Your decisions play like</h3><p class="muted">After a few shots, this shows which of the three styles your choices actually match.</p>';
+  else $('#meter').innerHTML = '<h3>Tennis DNA</h3><p class="muted">After a few shots you’ll see how closely your choices fit each style.</p>';
   renderDock();
 }
 
@@ -1112,7 +1132,7 @@ function renderDock(){
   let html, mood = null;
   const moment = (head, main, small) => `<div class="moment-box"><strong class="mh">${head}</strong>${main ? `<p class="mm">${main}</p>` : ''}${small ? `<p class="ms">${small}</p>` : ''}</div>`;
   const { me, opp } = S.score;
-  if (ph === 'setup') html = moment('Ready to play', 'Pick your style, your opponent and how points start.');
+  if (ph === 'setup') html = moment('Ready to play', 'Pick your opponent and how points start.');
   else if (ph === 'between'){
     const w = S.pointMsg.who === 'me'; mood = w ? 'win' : 'lose';
     const state = me === opp ? `Level at ${me}–${opp}.` : me > opp ? `You lead ${me}–${opp}.` : `You trail ${me}–${opp}.`;
@@ -1120,7 +1140,7 @@ function renderDock(){
   }
   else if (ph === 'over'){
     const w = me > opp; mood = w ? 'win' : 'lose';
-    html = moment(w ? 'Match won!' : 'Match lost', `${me}–${opp} against ${aLower(S.oppStyle)}.`, 'The report shows every decision next to the best one for your style.');
+    html = moment(w ? 'Match won!' : 'Match lost', `${me}–${opp} against ${aLower(S.oppStyle)}.`, 'Open your Tennis DNA report for your style and practice drill.');
   }
   else {
     const label = k === 'serve' ? `${S.serve.no === 1 ? 'First' : 'Second'} serve` : k === 'receive' ? 'Their serve'
@@ -1151,7 +1171,7 @@ const ICONS = {
 
 };
 function renderFeedback(r){
-  const ev = r.ev, W = RULES.weights;
+  const ev = r.ev;
   const f = ev.F;
   const ring = v => `<svg class="ring ${tone(v)}" viewBox="0 0 36 36" aria-hidden="true"><circle class="trk" cx="18" cy="18" r="15.9"/><circle class="arc" cx="18" cy="18" r="15.9" pathLength="100" stroke-dasharray="${v} 100"/></svg>`;
   const sub = `<div class="parts">${[['Shot', f.shot.score], ['Target', f.target.score], ['Recovery', f.recovery.score]]
@@ -1167,9 +1187,9 @@ function renderFeedback(r){
     <div class="fb-head"><div class="fb-score ${tone(ev.total)}">${ev.total}<span style="font-size:.5em">%</span></div>
       <div><div class="fb-title">${esc(r.desc)}.</div><div class="fb-sub">${esc(INTENT[ev.intent])}, ${r.kind === 'serve' ? (r.serveNo === 1 ? 'first serve' : 'second serve') : (r.isReturn ? 'return, ' : '') + { attack: 'attack ball', neutral: 'neutral ball', defend: 'defending', volley: 'at the net' }[r.kind]}</div></div></div>
     <div class="rows">
-      ${rowHTML('Fundamentals', Math.round(W.fundamentals*100) + '%', f.score, f.note, sub)}
-      ${rowHTML('Fits your style', Math.round(W.style*100) + '%', ev.S.score, ev.S.note)}
-      ${rowHTML('Against this opponent', Math.round(W.matchup*100) + '%', ev.M.score, ev.M.note)}
+      ${rowHTML('Fundamentals', dnaWeights[0] + '%', f.score, f.note, sub)}
+      ${rowHTML(S.discover ? STYLES[S.style].name + ' fit' : 'Style fit', dnaWeights[1] + '%', ev.S.score, ev.S.note)}
+      ${rowHTML('Against this opponent', dnaWeights[2] + '%', ev.M.score, ev.M.note)}
     </div>
     <div class="best ${bt}">
       <p class="bh">${ICONS[bt]}<b>${head}</b></p>
@@ -1178,26 +1198,36 @@ function renderFeedback(r){
     </div>`;
 }
 
-function styleAverages(){
-  const out = {};
-  for (const s of Object.keys(STYLES)) out[s] = avg(S.decisions.map(d => d.ev.styleAll[s].score));
-  return out;
+function renderMeter(node){
+  const ranking = rankStyles(S.decisions);
+  if (!ranking.length) return;
+  const close = ranking.filter(s => ranking[0].mean - s.mean <= 2);
+  const verdict = S.decisions.length < 3 ? 'Play a few more shots to see a pattern.'
+    : S.discover ? (close.length > 1 ? 'Two or more styles are within two points.' : 'Closest fit so far · ' + STYLES[ranking[0].key].name)
+    : 'Practice style · ' + STYLES[S.style].name;
+  node.innerHTML = `<h3>Tennis DNA · Style fit</h3>
+    ${ranking.map(({key,mean}) => `<div class="mrow ${key===S.style?'me':''}">${styleIcon(key)}
+      <div class="mcol"><span>${STYLES[key].name}</span><div class="bar"><i class="${tone(mean)}" style="width:${mean}%"></i></div></div>
+      <span class="val">${Math.round(mean)}</span></div>`).join('')}
+    <p class="verdict">${verdict}</p>
+    <p class="note">${S.discover ? 'The leading style sets the fit score for all decisions. It can change as you play.' : 'Each fit is rated independently out of 100.'}</p>`;
 }
 
-function renderMeter(node){
-  const a = styleAverages();
-  const ranked = Object.keys(a).sort((x, y) => a[y] - a[x]);
-  const top = ranked[0];
-  const svg = d => `<svg class="vicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const ICON_MATCH = svg('<circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/>');
-  const ICON_DRIFT = svg('<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/>');
-  const matched = top === S.style || a[top] === a[S.style];
-  const verdict = S.decisions.length < 3 ? '<span class="muted">Play a few more shots for a clear read.</span>'
-    : matched ? `<span class="v g">${ICON_MATCH}<span>Your choices match your plan as ${aLower(S.style)}.</span></span>`
-    : `<span class="v m">${ICON_DRIFT}<span>You picked ${STYLES[S.style].name}, but so far you play more like a <b>${STYLES[top].lower}</b>.</span></span>`;
-  node.innerHTML = `<h3>Your decisions play like</h3>
-    ${ranked.map(s => `<div class="mrow ${s === S.style ? 'me' : ''}">${styleIcon(s)}<div class="mcol"><span>${STYLES[s].name}</span><div class="bar"><i class="${tone(a[s])}" style="width:${a[s]}%"></i></div></div><span class="val">${a[s]}</span></div>`).join('')}
-    <p class="verdict">${verdict}</p>`;
+function dnaReport(decisions){
+  const result = profile(decisions);
+  if (!result || decisions.length < 3) return '<p>Too few decisions to suggest a style. Try starting points in rally mode.</p>';
+  const {fits,top,example,focus,strength} = result;
+  const heading = fits.length === 1 ? STYLES[top].name : 'Mixed style';
+  const explanation = fits.length === 1 ? STYLES[top].short : new Intl.ListFormat('en').format(fits.map(k => STYLES[k].name)) + ' finished within two points. Try each in practice mode.';
+  return `<section class="dna-report">
+    <p class="note">Your Tennis DNA · ${decisions.length} decisions in this tiebreak</p>
+    <h2>${heading}</h2><p>${explanation}</p>
+    <p><b>Point ${example.point}</b> · ${esc(cap(example.desc))}. Fit with ${STYLES[top].name} · ${example.ev.styleAll[top].score}/100.</p>
+    <p><b>Tennis IQ</b> · ${strength.score===focus.score ? 'Your four tactical areas finished level.' : strength.name + ' led at ' + strength.score + '/100.'} Next focus · ${focus.name.toLowerCase()} (${focus.score}/100).</p>
+    <p>${focus.drill}</p>
+    ${fits.map(k => `<button class="tbtn train" data-train="${k}">Practise ${STYLES[k].name} →</button>`).join('')}
+    <p class="note">This profile reflects your choices in the simulation. A different opponent may bring out another style.</p>
+  </section>`;
 }
 
 function renderReport(){
@@ -1221,13 +1251,14 @@ function renderReport(){
     <button class="mclose" type="button" id="closeReport" aria-label="Close report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <span class="pill ${won ? 'win' : 'lose'}">${won ? 'Tiebreak won' : 'Tiebreak lost'}</span>
     <h2>${S.score.me}–${S.score.opp} against ${aLower(S.oppStyle)}</h2>
-    <p class="muted">${D.length} decisions as ${aLower(S.style)}. The scoreline includes luck; the decision scores don't.</p>
+    <p class="muted">${S.discover ? 'Discovery' : 'Practice'} · Decisions scored against ${STYLES[S.style].name}.</p>
+    ${dnaReport(D)}
     <div class="cats">${cats.map(([n, v]) => `<div class="cat"><span>${n}</span><strong class="${tone(v)}">${v}%</strong></div>`).join('')}</div>
     ${meter.outerHTML}
-    <h3 style="margin-top:18px">Recurring mistakes</h3>
-    ${mist.length ? `<ul class="mist">${mist.map(([k, n]) => `<li>${esc(k)} <span class="muted">×${n}</span></li>`).join('')}</ul>` : '<p class="muted" style="margin-bottom:16px">No decision part scored under 50. Clean match.</p>'}
+    <h3 style="margin-top:18px">Decisions to review</h3>
+    ${mist.length ? `<ul class="mist">${mist.map(([k, n]) => `<li>${esc(k)} <span class="muted">×${n}</span></li>`).join('')}</ul>` : '<p class="muted" style="margin-bottom:16px">Every part of your decisions scored at least 50.</p>'}
     <h3>All decisions</h3>
-    <div class="tbl"><table><thead><tr><th>Pt</th><th>Ball</th><th>Your choice</th><th>Score</th><th>Best for your style</th></tr></thead><tbody>
+    <div class="tbl"><table><thead><tr><th>Pt</th><th>Ball</th><th>Your choice</th><th>Score</th><th>Suggested alternative</th></tr></thead><tbody>
       ${D.map(d => `<tr><td class="n">${d.point}</td><td>${d.kind === 'serve' ? (d.serveNo === 1 ? '1st serve' : '2nd serve') : d.isReturn ? 'Return' : { attack: 'Attack', neutral: 'Neutral', defend: 'Defend', volley: 'Net' }[d.kind]}</td><td>${esc(d.desc)}</td><td class="n ${tone(d.ev.total)}">${d.ev.total}%</td><td>${d.best.total <= d.ev.total + 3 ? '<span class="muted">Your choice</span>' : esc(d.best.desc) + ` <span class="muted">(${d.best.total}%)</span>`}</td></tr>`).join('')}
     </tbody></table></div>
     <div class="btns"><button class="go ghost" type="button" id="change">Change settings</button><button class="go" type="button" id="again">Play again</button></div>`;
@@ -1242,9 +1273,17 @@ function buildSetup(){
     `<div><input type="radio" name="style" id="style-${k}" value="${k}" ${k === S.style ? 'checked' : ''}><label for="style-${k}">${styleIcon(k)}<span><b>${v.name}</b><span><span class="lg">${v.blurb}</span><span class="sh">${v.short}</span></span></span></label></div>`).join('');
   $('#oppPick').innerHTML = [['random', 'Random'], ...Object.entries(STYLES).map(([k, v]) => [k, v.name])].map(([k, n]) =>
     `<span><input type="radio" name="opp" id="opp-${k}" value="${k}" ${k === S.oppChoice ? 'checked' : ''}><label for="opp-${k}">${STYLES[k] ? styleIcon(k, 'sm') : '<span class="sicon sm s-rand"><i data-lucide="shuffle"></i></span>'}${n}</label></span>`).join('');
-  $('#stylePick').addEventListener('change', e => { S.style = e.target.value; renderBoard(); });
-  $('#oppPick').addEventListener('change', e => { S.oppChoice = e.target.value; renderBoard(); });
-  $('#modePick').addEventListener('change', e => { S.mode = e.target.value; });
+  $('#goalPick').addEventListener('change', updateGoal);
+  updateGoal();
+}
+
+function updateGoal(){
+  const discover = $('#discover').checked;
+  $('#stylePick').hidden = discover;
+  $('#styleHint').textContent = discover
+    ? 'Play as you normally would. We’ll compare your decisions with three styles and suggest a drill.'
+    : 'Pick a style. We’ll score every decision against that plan.';
+
 }
 
 const svg = $('#court');
@@ -1294,7 +1333,21 @@ $('#go').addEventListener('click', () => {
   if (S.dockCollapsed && !(S.sel.target && S.sel.type && S.sel.rec)){ setDockCollapsed(false); return renderControls(); }
   if (S.sit && S.sit.kind === 'serve') playServe(); else playShot();
 });
-function openSetup(){ S.setupOpen = true; render(); }
+function syncSetup(train){
+  $('#discover').checked = !train && S.discover;
+  $('#practice').checked = !$('#discover').checked;
+  if (train || !S.discover) $('#style-' + (train || S.style)).checked = true;
+  $('#opp-' + S.oppChoice).checked = true;
+  $('#mode-' + S.mode).checked = true;
+  updateGoal();
+}
+function openSetup(train){
+  if (S.busy) return;
+  syncSetup(train);
+  S.setupOpen = true;
+  render();
+  $('#setupModal .modal-card').scrollTop = 0;
+}
 function setDockCollapsed(on){
   S.dockCollapsed = on;
   $('#dock').classList.toggle('collapsed', on);
@@ -1302,7 +1355,7 @@ function setDockCollapsed(on){
   try { localStorage.setItem('courtFlair.dock', on ? 'collapsed' : 'open'); } catch (e) {}
 }
 $('#dockToggle').addEventListener('click', () => { setDockCollapsed(!S.dockCollapsed); renderControls(); });
-$('#settingsBtn').addEventListener('click', openSetup);
+$('#settingsBtn').addEventListener('click', () => openSetup());
 $('#guideToggle').addEventListener('click', () => setGuide(!S.guideOpen, true));
 $('#soundBtn').addEventListener('click', e => {
   Sound.on = !Sound.on;
@@ -1318,7 +1371,12 @@ document.addEventListener('keydown', e => {
 $('#start').addEventListener('click', startMatch);
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); const id = b ? b.id : '';
-  if (id === 'again') startMatch();
+  if (b?.dataset.train){ S.reportOpen = false; openSetup(b.dataset.train); }
+  if (id === 'again'){
+    // Discard any settings changes that were cancelled during this match.
+    syncSetup();
+    startMatch();
+  }
   if (id === 'resume'){ S.setupOpen = false; render(); }
   if (id === 'closeReport'){ S.reportOpen = false; render(); }
   if (id === 'change'){ S.reportOpen = false; openSetup(); }

@@ -10,8 +10,8 @@ const rounds = [
     ['Loop through the middle','Aim high and recover to centre.',2,'Taking away the angles helps, though it takes a good lift to find depth from here.']
   ]},
   {id:12, question:'Nadal has sent a deep forehand to your backhand. Where do you take it?', actual:0, plans:[
-    ['Angle it crosscourt','Take it early and shade toward the next angle.',3,'Early contact steals time and makes Nadal defend outside the singles line.'],
-    ['Drive deep through centre','Hold the baseline and cover both wings.',3,'Playing deep at the body limits the angles and keeps you close to the baseline.'],
+    ['Angle it crosscourt','Take it early and cover the crosscourt reply.',3,'Early contact steals time and makes Nadal defend outside the singles line.'],
+    ['Drive deep through centre','Hold the baseline and cover both wings.',3,'A deep ball through the middle cuts off the angles and lets you hold the baseline.'],
     ['Drop it short','Soften the ball and move forward.',1,'The ball is pushing you back. From so far behind the net it is hard to disguise the drop.']
   ]},
   {id:18, question:'A short backhand gives you a forehand inside the court. Where is the opening?', actual:2, plans:[
@@ -20,7 +20,7 @@ const rounds = [
     ['Drive down the line','Hit deep and move up to cover the reply.',3,'Sending Nadal across the court forces a running forehand with a low contact point.']
   ]},
   {id:26, question:'Nadal has returned your angle crosscourt. How do you finish the point?', actual:1, plans:[
-    ['Go crosscourt again','Hit behind him and hold the baseline.',2,'The diagonal offers margin and may wrong-foot him, but leaves more court for him to defend from.'],
+    ['Go crosscourt again','Hit behind him and hold the baseline.',2,'You might catch Nadal moving, but the longer diagonal also gives him more time.'],
     ['Drive down the line','Attack the open court and follow forward.',3,'Nadal is still covering the crosscourt angle. A straight drive gives him the least time to reach the ball.'],
     ['Try a drop shot','Move in to cover the counter-drop.',1,'A delicate change of pace risks sitting up when a large target is already open.']
   ]}
@@ -31,7 +31,7 @@ const box = document.querySelector('#decision');
 const sound = document.querySelector('#sound');
 const replay = document.querySelector('#replay');
 let turn = 0;
-let points = 0;
+const results = [];
 let answered = false;
 let stopAt;
 let playing = false;
@@ -104,7 +104,7 @@ function answer(i) {
   const round = rounds[turn];
   const [label,,score,why] = round.plans[i];
   answered = true;
-  points += score;
+  results.push({id:round.id, label, score});
   replay.textContent = 'Replay shot';
   render(`<p class="label">Your call · ${score} / 3 points</p>
     <h3>${label}</h3><p>${why}</p>
@@ -116,15 +116,17 @@ function answer(i) {
 }
 function finish(){
   replay.disabled = true;
+  const points = results.reduce((sum,call) => sum + call.score, 0);
   render(`<p class="label">Your tactical score</p><h2>${points} <em>/ ${rounds.length*3}</em></h2>
-    <p>Each plan earns 1–3 points for how well it fits the situation. Several choices can work. This score is separate from the shot Index.</p>
-    <div class="actions"><button class="btn dark">Play again</button><a class="textlink" href="/game">Play a match ↗</a></div>`);
-  box.querySelector('button').onclick = () => {turn = points = 0; ask();};
+    <div class="calls">${results.map(call => `<a href="/classics/federer-nadal-ao-2017#shot-${call.id}"><span>Shot ${call.id}</span> ${call.label} <b>${call.score}/3 ↗</b></a>`).join('')}</div>
+    <p>Choose a shot to review it. To find your playing style, try a simulated tiebreak in Tennis DNA.</p>
+    <div class="actions"><button class="btn dark">Play again</button><a class="textlink" href="/dna">Discover my Tennis DNA ↗</a></div>`);
+  box.querySelector('button').onclick = () => {turn = 0; results.length = 0; ask();};
 }
 replay.disabled = true;
 draw(shots[0]);
-render(`<p class="label">Federer vs Nadal</p><h2>You’re <em>Federer.</em></h2>
-  <p>Take over at four key moments in the rally. Choose a target, a shot and a recovery plan, then see how Federer played it.</p>
-  <p>Earn up to three points per choice. A different tactic can earn full marks, too.</p>
+render(`<p class="label">Federer vs Nadal</p><h2>What would you hit?</h2>
+  <p>You’re playing Federer’s side of the point. At four stops, choose where to hit and where to recover. Then compare your call with his.</p>
+  <p>Each call earns 1–3 points. You can score three even if Federer chose another shot.</p>
   <div class="actions"><button class="btn dark"><cf-icon name="play"></cf-icon>Start rally</button></div>`,false);
 box.querySelector('button').onclick = ask;

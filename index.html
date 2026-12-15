@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CourtFlair — The intelligence behind every shot</title>
-  <meta name="description" content="Explore iconic tennis rallies, test your decisions against the pros and play a tactical tiebreak.">
+  <title>Tennis video analysis and tactics · CourtFlair</title>
+  <meta name="description" content="Review your own tennis footage with the CourtFlair prompt, play a pro rally or discover your style in a simulated tiebreak.">
   <meta name="theme-color" content="#0e3528">
-  <meta property="og:title" content="CourtFlair — The intelligence behind every shot">
-  <meta property="og:description" content="Explore iconic tennis rallies, test your decisions against the pros and play a tactical tiebreak.">
+  <meta property="og:title" content="Tennis video analysis and tactics · CourtFlair">
+  <meta property="og:description" content="Review your own tennis footage with the CourtFlair prompt, play a pro rally or discover your style in a simulated tiebreak.">
   <meta property="og:image" content="https://courtflair.vercel.app/court.svg">
   <meta property="og:url" content="https://courtflair.vercel.app/">
   <meta name="twitter:card" content="summary_large_image">
@@ -23,43 +23,33 @@
 <a href="#main" class="skip">Skip to content</a>
 <header></header>
 <main id="main">
-
   <section class="hero">
     <div class="wrap">
-      <h1>The intelligence<br>behind <em>every shot.</em></h1>
-      <p>Break down iconic rallies, test your instincts and learn to think like a tennis player.</p>
+      <p class="kicker"><cf-icon name="lab"></cf-icon>CourtFlair Lab</p>
+      <h1>Analyse your tennis<br>footage <em>with AI.</em></h1>
+      <p>Use a clip from your last match to find where the point turned and what to practise next.</p>
       <div class="actions">
-        <a class="btn lime" href="/classics"><cf-icon name="play"></cf-icon>Explore Classics</a>
-        <a class="btn outline" href="/classics/federer-nadal-ao-2017/play"><cf-icon name="target"></cf-icon>Play the Rally</a>
+        <a class="btn lime" href="/lab">Build my prompt <cf-icon name="arrow"></cf-icon></a>
+        <a class="btn outline" href="/lab/courtflair-review/SKILL.md" download="SKILL.md"><cf-icon name="download"></cf-icon>Get SKILL.md</a>
       </div>
     </div>
   </section>
-  <section class="wrap feature" aria-label="Featured classic"></section>
-  <section class="training">
-    <div class="wrap split">
-      <div>
-        <p class="label">CourtFlair Play</p>
-        <h2>What would you<br>play <em>next?</em></h2>
-        <p>Pick your style and play a tiebreak to seven. Choose where to aim, how to hit and where to recover. Get feedback after each decision.</p>
-        <a class="btn lime" href="/game">Play a match <cf-icon name="launch"></cf-icon></a>
-      </div>
-      <a class="diagram" href="/game" aria-label="Start the interactive tennis game">
-        <svg viewBox="0 0 540 325" fill="none" aria-hidden="true">
-          <path d="M124 32H416L520 296H20Z" fill="#3466a0" stroke="white" stroke-width="2"/>
-          <path d="M161 32 80 296M379 32l81 264M153 59H387M106 211H434M270 59V211" stroke="white" stroke-width="2"/>
-          <path d="M73 120h394v13H73z" fill="#0d293b"/><path d="M73 120h394" stroke="white" stroke-width="3"/>
-          <path d="M405 278Q352 54 179 45" stroke="#d9f24b" stroke-width="3" stroke-dasharray="6 5"/>
-          <circle cx="405" cy="278" r="11" fill="white" stroke="#14342a" stroke-width="3"/>
-          <circle cx="289" cy="34" r="10" fill="#ff9b57" stroke="#14342a" stroke-width="3"/>
-          <circle cx="179" cy="45" r="7" fill="#d9f24b"/><circle cx="179" cy="45" r="17" stroke="#d9f24b" stroke-width="2"/>
-        </svg>
-      </a>
-    </div>
+  <section class="wrap choices" aria-label="On court">
+    <a href="/classics/federer-nadal-ao-2017/play">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 5h32v38H8zM14 5v38M34 5v38M14 11h20M14 37h20M5 24h38M24 11v26"/><path class="flight" d="M31 39 15 15"/><circle cx="15" cy="15" r="4"/></svg>
+      <div><small>Pro point · 4 decisions</small><h2>Play the Rally <cf-icon name="launch"></cf-icon></h2>
+        <p>Step into a pro rally. Pick the next shot, then compare your call with what happened.</p></div>
+    </a>
+    <a href="/dna">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 6c0 19 34 17 34 36M41 6C41 25 7 23 7 42M9 12h30M9 36h30M15 18h18M15 30h18"/><circle cx="24" cy="24" r="4"/></svg>
+      <div><small>Simulated tiebreak · First to 7</small><h2>Tennis DNA <cf-icon name="launch"></cf-icon></h2>
+        <p>Play a tiebreak your way. See which style fits your choices and where you give up points.</p></div>
+    </a>
   </section>
-  <section class="wrap extras">
-    <a href="/index"><p class="label">CourtFlair Index</p><h2>What makes a great shot?</h2><p>Weigh placement, selection and trajectory in the interactive shot calculator.</p><span class="textlink">Explore the Index <cf-icon name="arrow"></cf-icon></span></a>
-    <a href="/lab"><p class="label">CourtFlair Lab</p><h2>Analyse your own rally</h2><p>See how we used Astra to review the 2017 final and try the same process on your footage.</p><span class="textlink">Read the guide <cf-icon name="arrow"></cf-icon></span></a>
+  <section class="library">
+    <div class="wrap feature" aria-label="Featured classic"></div>
   </section>
+  <div class="wrap method"><h2>How does scoring work?</h2><a class="textlink" href="/index">Compare video and DNA scores <cf-icon name="arrow"></cf-icon></a></div>
 </main>
 <footer></footer>
 </body>

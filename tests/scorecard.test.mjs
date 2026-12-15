@@ -1,7 +1,8 @@
 // Run with node --test on Node 22.7+.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {shots, indexScore} from '../js/ao2017.js';
+import {shots} from '../js/ao2017.js';
+import {indexScore, dnaScore} from '../js/scoring.js';
 
 test('shot times, player order and Index agree with the published scorecard', () => {
   assert.equal(shots.length, 26);
@@ -18,4 +19,9 @@ test('calculator rounds half points to even and respects endpoints', () => {
   assert.equal(indexScore([100,100,100]), 100);
   assert.equal(indexScore([99,99,97]), 98);
   assert.equal(indexScore([99,99,93]), 98);
+});
+
+test('video and game weights use different meanings and totals', () => {
+  assert.deepEqual([[100,0,0],[0,100,0],[0,0,100]].map(dnaScore), [40,40,20]);
+  assert.deepEqual([[100,0,0],[0,100,0],[0,0,100]].map(indexScore), [40,35,25]);
 });

@@ -8,7 +8,7 @@
    volley, drop_volley, lob_volley
    ============================================================ */
 const RULES = {
-  weights: { fundamentals: 0.4, style: 0.4, matchup: 0.2 },
+  // Overall decision weights are shared with the calculator in scoring.js.
   fundamentalsMix: { shot: 0.45, target: 0.25, recovery: 0.30 },
 
   // Layer 1: is this shot sensible for the ball you were given? (style-independent)

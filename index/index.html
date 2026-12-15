@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CourtFlair Index · How we rate a shot</title>
-  <meta name="description" content="Try the CourtFlair Index calculator and explore how placement, selection and trajectory shape a shot rating.">
+  <title>Scoring · CourtFlair</title>
+  <meta name="description" content="Compare the CourtFlair Index for video with the decision score used in Tennis DNA. Try both scoring models with practice examples.">
   <meta name="theme-color" content="#0e3528">
-  <meta property="og:title" content="CourtFlair Index · How we rate a shot">
-  <meta property="og:description" content="Try the CourtFlair Index calculator and explore how placement, selection and trajectory shape a shot rating.">
+  <meta property="og:title" content="Scoring · CourtFlair">
+  <meta property="og:description" content="Compare the CourtFlair Index for video with the decision score used in Tennis DNA. Try both scoring models with practice examples.">
   <meta property="og:image" content="https://courtflair.vercel.app/court.svg">
   <meta property="og:url" content="https://courtflair.vercel.app/index">
   <meta name="twitter:card" content="summary_large_image">
@@ -22,38 +22,50 @@
 <a href="#main" class="skip">Skip to content</a>
 <header></header>
 <main id="main">
-
   <section class="wrap intro">
-    <p class="label">Scoring methodology</p>
-    <h1>CourtFlair <em>Index</em></h1>
-    <p>What makes a great shot? Start with a real example, then move the sliders to see how each decision affects the score.</p>
+    <h1>How scoring works</h1>
+    <p>A video shows where the ball went. Tennis DNA records what you chose to do. The two scores answer different questions.</p>
   </section>
-  <section class="wrap columns calculator">
-    <div>
-      <label for="example" class="label">Australian Open 2017</label>
-      <select id="example"></select>
-      <p id="note"></p>
-      <a id="watch" class="textlink">Explore this shot <cf-icon name="arrow"></cf-icon></a>
-      <div id="inputs"></div>
+  <section class="wrap scoring">
+    <div class="comparison">
+      <div><h2>Video · CourtFlair Index</h2><p>How well did the shot work?</p>
+        <dl><dt>Shot placement</dt><dd>40%</dd><dt>Shot selection</dt><dd>35%</dd><dt>Ball trajectory</dt><dd>25%</dd></dl>
+        <a class="textlink" href="/lab">Build a review prompt <cf-icon name="arrow"></cf-icon></a>
+      </div>
+      <div><h2>Game · Tennis DNA</h2><p>How well did the plan fit the situation?</p>
+        <dl><dt>Fundamentals</dt><dd>40%</dd><dt>Style fit</dt><dd>40%</dd><dt>Matchup</dt><dd>20%</dd></dl>
+        <a class="textlink" href="/dna">Find your style <cf-icon name="arrow"></cf-icon></a>
+      </div>
     </div>
-    <div class="result">
-      <p class="label" id="kind">Estimated shot rating</p>
-      <output for="placement selection trajectory" id="score"></output><span>/100</span>
-      <p id="formula"></p>
-      <button class="textlink" id="reset">Reset to original ratings</button>
+    <h2>Try a practice example</h2>
+    <p>These examples use illustrative ratings. Switch models to score the same situation from the other perspective.</p>
+    <div class="columns calculator">
+      <div>
+        <div class="switcher" role="group" aria-label="Scoring method">
+          <button data-model="video" aria-pressed="true">Video Index</button>
+          <button data-model="dna" aria-pressed="false">Tennis DNA</button>
+        </div>
+        <label class="sr" for="example">Example</label>
+        <select id="example"></select><p id="note"></p>
+        <div id="inputs"></div>
+      </div>
+      <div class="result">
+        <p class="label" id="kind"></p>
+        <output id="score"></output><span>/100</span>
+        <p id="formula"></p>
+        <button class="textlink" id="reset">Reset ratings</button>
+      </div>
     </div>
-  </section>
-  <section class="wrap article">
-    <h2>How to read the score</h2>
-    <h3>Placement · 40%</h3>
-    <p>Where did the ball land relative to the opponent? Depth can push them back. A short angle can take them outside the court. A ball down the middle can deny them both angles.</p>
-    <h3>Selection · 35%</h3>
-    <p>Was the risk worth it? When Federer was stretched wide on <a href="/classics/federer-nadal-ao-2017#shot-4">shot four</a>, a defensive slice bought him time to recover. That choice earned 94 for selection.</p>
-    <h3>Trajectory · 25%</h3>
-    <p>Did the shape of the flight serve the purpose of the shot? A high loop can create time. A flatter drive can take it away. Height and flight are estimates from one camera angle.</p>
-    <h3>Where the numbers come from</h3>
-    <p>The three ratings are editorial judgements on a 0–100 scale. The Index is their weighted average, rounded to the nearest whole number. Exact halves round to the nearest even number. A one-point gap is too small to settle a debate.</p>
-    <p>The <a href="/game">interactive tiebreak</a> has a separate decision score. It weights fundamentals at 40%, style fit at 40% and the opponent matchup at 20%.</p>
+    <section class="article">
+      <h2>Reading the numbers</h2>
+      <h3>Video review</h3>
+      <p>Placement measures the space you leave the opponent. Selection weighs the risk against the alternatives. Trajectory considers how the flight helps you buy time or take it away. The ratings are estimates. If the camera misses the landing, leave placement and the total blank. Half points round to the nearest even number.</p>
+      <h3>Tennis DNA</h3>
+      <p>Fundamentals cover shot choice, target and recovery. Style fit measures how closely the shot and recovery match a playing style. Matchup considers how that plan works against this opponent. Half points round up.</p>
+      <p>Discovery mode compares your choices with all three styles. The highest average fit sets the style for the whole scorecard. Your scores can change as that lead changes. In practice mode you set the style upfront.</p>
+      <h3>Play the Rally</h3>
+      <p>Each call earns one to three points based on its risks and how much court it leaves open. Two different choices can earn full marks. Your total out of 12 stays separate from the two models above.</p>
+    </section>
   </section>
 </main>
 <footer></footer>

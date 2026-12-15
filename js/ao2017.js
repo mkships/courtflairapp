@@ -27,10 +27,3 @@ export const shots = [
   {"id": 25, "contact": 32.25, "bounce": 32.94, "player": "Nadal", "stroke": "Backhand drive", "direction": "Crosscourt reply", "ratings": [82, 86, 85], "score": 84, "note": "Nadal redirects the backhand across court, leaving space down the line."},
   {"id": 26, "contact": 33.27, "bounce": 34.0, "player": "Federer", "stroke": "Forehand winner", "direction": "Down the line", "ratings": [99, 99, 97], "score": 98, "note": "Federer finds the open court down the line beyond Nadal's reach."}
 ];
-
-export const metrics = ['Placement','Selection','Trajectory'];
-// The published scorecard rounds exact half points to the nearest even integer.
-export function indexScore([placement,selection,trajectory]) {
-  const total = placement*40 + selection*35 + trajectory*25;
-  return total % 200 === 50 ? Math.floor(total/100) : Math.round(total/100);
-}

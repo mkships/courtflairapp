@@ -36,7 +36,7 @@ export function court(shot) {
 
 // Only an explicit loopback preview can request the local recording and stills.
 const local = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
-export const hasMedia = local && await fetch('/media/rally.mp4',{method:'HEAD'})
+export const hasMedia = local && !!document.querySelector('.feature, video') && await fetch('/media/rally.mp4',{method:'HEAD'})
   .then(r => r.ok && r.headers.get('content-type')?.startsWith('video/')).catch(() => false);
 
 export function mountReplay(video) {
