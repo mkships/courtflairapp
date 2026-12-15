@@ -394,3 +394,24 @@ dd{font-weight:600}
 .starters button:hover{border-color:var(--green);color:var(--ink);background:#eff3ed}
 #prompt{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;border:1px solid #ffffff24;border-radius:10px;background:#07231a;padding:14px 14px 30px;margin:16px 0 18px;max-height:440px}
 .playhead .actions{margin-top:0;gap:20px}
+
+/* Dropdowns drawn in the site's style; the browser select stays hidden behind them. */
+.cf-select{position:relative;margin-top:9px}
+.cf-select select{position:absolute;inset:0;opacity:0;pointer-events:none}
+.cf-select>button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:0 16px 0 18px;border:1px solid #b9c6bc;border-radius:10px;background:white;color:var(--ink);font-size:16px;font-weight:580;text-align:left}
+.cf-select>button:hover{border-color:var(--green)}
+.cf-select>button[aria-expanded=true]{border-color:var(--green);box-shadow:0 0 0 3px #32684e26}
+.cf-select>button cf-icon{width:18px;height:18px;color:var(--muted);transition:transform .18s}
+.cf-select>button[aria-expanded=true] cf-icon{transform:rotate(180deg)}
+.cf-select ul{position:absolute;z-index:8;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #10292126;max-height:320px;overflow:auto}
+.cf-select li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px;border-radius:8px;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer}
+.cf-select li.active{background:#eff3ed}
+.cf-select li[aria-selected=true]{font-weight:620}
+.cf-select li cf-icon{width:17px;height:17px;color:var(--green)}
+.calculator label+.cf-select{margin-top:0}
+
+/* Hero actions: short labels with a line of context under each */
+.hero .actions{align-items:flex-start}
+.act{display:grid;gap:8px;justify-items:start}
+.act small{font-size:13px;color:#cfdcd2;padding-left:2px}
+.settings .cf-select+label{display:block;margin-top:18px}

@@ -78,6 +78,86 @@ if (feature) {
     </div>`;
 }
 
+// Replace each browser select with a listbox drawn in the site's style. The select stays in the
+// page, hidden, so labels, values and change events keep working for the code that reads it.
+function dropdown(select) {
+  const wrap = document.createElement('div');
+  wrap.className = 'cf-select';
+  select.before(wrap);
+  const label = document.querySelector(`label[for="${select.id}"]`);
+  if (label && !label.id) label.id = select.id + '-label';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.id = select.id + '-button';
+  button.setAttribute('role', 'combobox');
+  button.setAttribute('aria-haspopup', 'listbox');
+  button.setAttribute('aria-controls', select.id + '-list');
+  if (label) button.setAttribute('aria-labelledby', `${label.id} ${button.id}`);
+  const list = document.createElement('ul');
+  list.id = select.id + '-list';
+  list.setAttribute('role', 'listbox');
+  list.hidden = true;
+  wrap.append(button, list, select);
+  select.tabIndex = -1;
+  select.setAttribute('aria-hidden', 'true');
+  let active = 0;
+
+  function sync() {
+    const chosen = select.options[select.selectedIndex];
+    button.innerHTML = `<span>${chosen ? chosen.text : ''}</span><cf-icon name="down"></cf-icon>`;
+    button.disabled = select.disabled;
+    list.innerHTML = [...select.options].map((o, i) =>
+      `<li role="option" id="${select.id}-option-${i}" aria-selected="${i === select.selectedIndex}"><span>${o.text}</span>${i === select.selectedIndex ? '<cf-icon name="check"></cf-icon>' : ''}</li>`).join('');
+    mark(active);
+  }
+  function mark(i) {
+    active = Math.max(0, Math.min(select.options.length - 1, i));
+    [...list.children].forEach((li, n) => li.classList.toggle('active', n === active));
+    if (!list.hidden) {
+      button.setAttribute('aria-activedescendant', `${select.id}-option-${active}`);
+      list.children[active]?.scrollIntoView({block: 'nearest'});
+    } else button.removeAttribute('aria-activedescendant');
+  }
+  function open(show) {
+    list.hidden = !show;
+    button.setAttribute('aria-expanded', show);
+    mark(show ? select.selectedIndex : active);
+  }
+  function choose(i) {
+    const changed = i !== select.selectedIndex;
+    select.selectedIndex = i;
+    open(false);
+    if (changed) for (const type of ['input', 'change']) select.dispatchEvent(new Event(type, {bubbles: true}));
+  }
+  // Code elsewhere sets these directly, so keep the drawn control in step with them.
+  for (const prop of ['value', 'selectedIndex', 'disabled']) {
+    const native = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, prop)
+      || Object.getOwnPropertyDescriptor(HTMLElement.prototype, prop);
+    Object.defineProperty(select, prop, {
+      get() { return native.get.call(select); },
+      set(v) { native.set.call(select, v); sync(); }
+    });
+  }
+  new MutationObserver(sync).observe(select, {childList: true});
+  button.onclick = () => open(list.hidden);
+  label?.addEventListener('click', e => { e.preventDefault(); button.focus(); });
+  list.onclick = e => { const li = e.target.closest('li'); if (li) { choose([...list.children].indexOf(li)); button.focus(); } };
+  list.onmousemove = e => { const li = e.target.closest('li'); if (li) mark([...list.children].indexOf(li)); };
+  button.onkeydown = e => {
+    const closed = list.hidden;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); closed ? open(true) : mark(active + (e.key === 'ArrowDown' ? 1 : -1)); }
+    else if (e.key === 'Home' && !closed) { e.preventDefault(); mark(0); }
+    else if (e.key === 'End' && !closed) { e.preventDefault(); mark(select.options.length - 1); }
+    else if ((e.key === 'Enter' || e.key === ' ') && !closed) { e.preventDefault(); choose(active); }
+    else if (e.key === 'Escape' && !closed) { e.stopPropagation(); open(false); }
+    else if (e.key === 'Tab' && !closed) open(false);
+  };
+  document.addEventListener('pointerdown', e => { if (!list.hidden && !wrap.contains(e.target)) open(false); });
+  button.setAttribute('aria-expanded', 'false');
+  sync();
+}
+document.querySelectorAll('select').forEach(dropdown);
+
 export async function copyText(button, text, done) {
   const original = button.innerHTML;
   try {
