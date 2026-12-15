@@ -29,10 +29,15 @@ cf-icon[name=play] svg{fill:currentColor}
 .burger{display:none;padding:10px;font-size:22px}
 
 .site-footer{border-top:1px solid var(--cf-line);color:var(--cf-ink);background:#fcfdfb}
-.foot{display:flex;align-items:center;justify-content:space-between;padding-block:40px;gap:30px;flex-wrap:wrap}
+.foot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 6vw;padding-block:48px 28px}
 .site-footer .logo{font-size:26px}
-.site-footer nav{font-size:14px;flex-wrap:wrap;gap:8px 25px}
-.site-footer nav a:hover{color:var(--cf-green);text-decoration:underline;text-underline-offset:5px}
+.site-footer p{margin:0;color:#52635b;font-size:14px;line-height:1.5}
+.foot-about p{margin-top:14px;max-width:38ch}
+.site-footer nav{align-items:start;justify-content:space-between;gap:24px;font-size:14px}
+.site-footer nav div{display:grid;gap:10px}
+.site-footer nav b{font-size:12px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--cf-green)}
+.site-footer nav a:hover,.site-footer nav a[aria-current]{color:var(--cf-green);text-decoration:underline;text-underline-offset:5px}
+.site-footer .foot-note{max-width:none;grid-column:1/-1;border-top:1px solid var(--cf-line);padding-top:20px;font-size:13px!important}
 
 @media(max-width:1120px){.site-header nav{gap:19px}}
 @media(min-width:901px) and (max-width:1000px){.site-header nav{font-size:13px;gap:14px}.site-header nav cf-icon{display:none}}
@@ -45,7 +50,7 @@ cf-icon[name=play] svg{fill:currentColor}
   .site-header nav a{font-size:16px;padding:10px 0}
   .site-header nav cf-icon{opacity:1;color:var(--cf-ball)}
 }
-@media(max-width:700px){.site-header .wrap,.site-footer .wrap{width:89%}.foot{gap:20px}}
+@media(max-width:700px){.site-header .wrap,.site-footer .wrap{width:89%}.foot{grid-template-columns:1fr;gap:28px;padding-block:36px 24px}}
 @media(max-width:390px){
   .logo{font-size:21px;gap:5px}
   .mast-cta{font-size:13px;padding:0 12px;gap:6px}

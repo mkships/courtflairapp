@@ -42,6 +42,7 @@ $('.settings').oninput = update;
 $('#copy').onclick = () => copyText($('#copy'), $('#prompt').textContent, () => {
   $('#next').textContent = 'Copied. Now paste it into your AI agent, attach your clip and send.';
 });
+for (const b of document.querySelectorAll('.starters button')) b.onclick = () => { $('#question').value = b.textContent; update(); };
 $('#reset').onclick = () => {
   $('#player').selectedIndex = 0;
   $('#style').selectedIndex = 0;

@@ -1,5 +1,6 @@
 import {mountReplay} from './court.js';
-import {copyText} from './site.js';
+import {copyText, scoreboard} from './site.js';
+document.querySelector('#headboard')?.insertAdjacentHTML('afterbegin', scoreboard);
 import {shots} from './ao2017.js';
 import {metrics} from './scoring.js';
 
