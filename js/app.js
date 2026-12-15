@@ -211,9 +211,8 @@ function describe(dec, kind){
 const tone = s => s >= 75 ? 'g' : s >= 50 ? 'm' : 'b';
 
 /* ============ match state ============ */
-const discoveryPage = !!document.querySelector('#goalPick');
 const S = {
-  phase: 'setup', discover: discoveryPage, style: 'agg', oppChoice: 'random', oppStyle: 'moon',
+  phase: 'setup', style: 'agg', oppChoice: 'random', oppStyle: 'moon',
   score: { me: 0, opp: 0 }, point: 1, rally: 0,
   me: { x: 18, y: 79 }, opp: { x: 18, y: 0.5 }, sit: null,
   mode: 'serve', serve: null,
@@ -509,13 +508,11 @@ function setupMyServe(){
 function recordDecision(rec, ctx){
   const serve = rec.kind === 'serve';
   rec.alternatives = {};
-  for (const style of (S.discover ? Object.keys(STYLES) : [S.style])){
-    const best = serve ? findBestServe(ctx,style) : findBest(ctx,style);
-    const desc = serve ? describeServe(best.dec,ctx.serve.no,ctx.serve.side) : describe(best.dec,rec.kind);
-    rec.alternatives[style] = {desc, total:best.ev.total};
-  }
+  const style = S.style;
+  const best = serve ? findBestServe(ctx,style) : findBest(ctx,style);
+  const desc = serve ? describeServe(best.dec,ctx.serve.no,ctx.serve.side) : describe(best.dec,rec.kind);
+  rec.alternatives[style] = {desc, total:best.ev.total};
   S.decisions.push(rec);
-  if (S.discover) S.style = rankStyles(S.decisions)[0].key;
   applyStyle(S.decisions, S.style);
   S.last = rec;
 }
@@ -594,7 +591,7 @@ async function runOppServe(){
       return finishPoint('me', `Double fault: their second serve goes ${where}.`);
     }
     const bh = isBH(sd, c.place);
-    const p = servePressure(c.type, c.place, no, bh, S.discover ? null : S.style);
+    const p = servePressure(c.type, c.place, no, bh, S.style);
     const contact = serveReturnContact(from, land, S.me.y, c.type, c.place);
     const ace = Math.random() < aceP(p, c.type);
     const me0 = { ...S.me }, opp0 = { ...S.opp };
@@ -748,14 +745,13 @@ function nextPoint(){ S.point++; S.phase = 'play'; beginPoint(); render(); }
 function startMatch(){
   Sound.init();
   S.matchStarted = true; S.setupOpen = false; S.reportOpen = false;
-  S.discover = discoveryPage && $('#discover').checked;
-  S.style = S.discover ? 'all' : $('#stylePick :checked').value;
+  S.style = $('#stylePick :checked').value;
   S.oppChoice = $('#oppPick :checked').value;
   S.mode = $('#modePick :checked').value;
   S.oppStyle = S.oppChoice === 'random' ? pick(Object.keys(STYLES)) : S.oppChoice;
   S.score = { me: 0, opp: 0 }; S.point = 1; S.decisions = []; S.last = null;
   S.phase = 'play'; beginPoint(); render();
-  try { if (!S.discover) localStorage.setItem('courtFlair.style', S.style); } catch (e) {}
+  try { localStorage.setItem('courtFlair.style', S.style); } catch (e) {}
 }
 
 /* ============ rendering ============ */
@@ -772,7 +768,7 @@ function renderBoard(){
   const setup = S.phase === 'setup';
   const a = avg(S.decisions.map(d => d.ev.total));
   $('#board').innerHTML = `
-    <div class="who"><span class="dot you"></span>You${S.discover ? '' : bsty(S.style)}${srv('me')}</div>
+    <div class="who"><span class="dot you"></span>You${bsty(S.style)}${srv('me')}</div>
     <div class="pts">${S.score.me}</div>
     <div class="serve"><span>Decisions</span><strong>${S.decisions.length ? a + '%' : '—'}</strong></div>
     <div class="who"><span class="dot them"></span>Opponent${bsty(setup ? (S.oppChoice === 'random' ? null : S.oppChoice) : S.oppStyle)}${srv('opp')}</div>
@@ -1051,7 +1047,7 @@ function renderControls(){
   go.classList.remove('alt');
   if (S.phase === 'setup'){ go.textContent = 'Set up match'; go.disabled = false; go.classList.add('alt'); }
   else if (S.phase === 'between'){ go.textContent = 'Next point'; go.disabled = false; go.classList.add('alt'); }
-  else if (S.phase === 'over'){ go.textContent = 'View match report'; go.disabled = false; go.classList.add('alt'); }
+  else if (S.phase === 'over'){ go.textContent = 'View my playing style'; go.disabled = false; go.classList.add('alt'); }
   else if (S.dockCollapsed && playing && !(S.sel.target && S.sel.type && S.sel.rec)){ go.textContent = 'Show controls'; go.disabled = false; go.classList.add('alt'); }
   else { go.textContent = S.busy ? (kind === 'receive' ? 'They are serving…' : 'Ball in play…') : kind === 'serve' ? 'Serve' : 'Play shot'; go.disabled = !(playing && S.sel.target && S.sel.type && S.sel.rec); }
 }
@@ -1083,7 +1079,7 @@ function renderCoach(){
   $('#setupModal').hidden = !S.setupOpen;
   $('#settingsBtn').disabled = S.busy;
   $('#resume').hidden = !(S.matchStarted && ph !== 'over');
-  $('#startLabel').innerHTML = S.matchStarted ? '<span class="lg">Start new match</span><span class="sh">New match</span>' : discoveryPage ? 'Start tiebreak' : 'Start match';
+  $('#startLabel').innerHTML = S.matchStarted ? '<span class="lg">Start new match</span><span class="sh">New match</span>' : 'Start tiebreak';
   $('#reportModal').hidden = !(S.reportOpen && ph === 'over');
   if (S.reportOpen && ph === 'over') renderReport();
 
@@ -1189,7 +1185,7 @@ function renderFeedback(r){
       <div><div class="fb-title">${esc(r.desc)}.</div><div class="fb-sub">${esc(INTENT[ev.intent])}, ${r.kind === 'serve' ? (r.serveNo === 1 ? 'first serve' : 'second serve') : (r.isReturn ? 'return, ' : '') + { attack: 'attack ball', neutral: 'neutral ball', defend: 'defending', volley: 'at the net' }[r.kind]}</div></div></div>
     <div class="rows">
       ${rowHTML('Fundamentals', dnaWeights[0] + '%', f.score, f.note, sub)}
-      ${rowHTML(S.discover ? STYLES[S.style].name + ' fit' : 'Style fit', dnaWeights[1] + '%', ev.S.score, ev.S.note)}
+      ${rowHTML('Style fit', dnaWeights[1] + '%', ev.S.score, ev.S.note)}
       ${rowHTML('Against this opponent', dnaWeights[2] + '%', ev.M.score, ev.M.note)}
     </div>
     <div class="best ${bt}">
@@ -1204,14 +1200,13 @@ function renderMeter(node){
   if (!ranking.length) return;
   const close = ranking.filter(s => ranking[0].mean - s.mean <= 2);
   const verdict = S.decisions.length < 3 ? 'Play a few more shots to see a pattern.'
-    : S.discover ? (close.length > 1 ? 'Two or more styles are within two points.' : 'Closest fit so far · ' + STYLES[ranking[0].key].name)
-    : 'Practice style · ' + STYLES[S.style].name;
+    : close.length > 1 ? 'Two or more styles are within two points.' : 'Closest fit so far · ' + STYLES[ranking[0].key].name;
   node.innerHTML = `<h3>Style fit</h3>
     ${ranking.map(({key,mean}) => `<div class="mrow ${key===S.style?'me':''}">${styleIcon(key)}
       <div class="mcol"><span>${STYLES[key].name}</span><div class="bar"><i class="${tone(mean)}" style="width:${mean}%"></i></div></div>
       <span class="val">${Math.round(mean)}</span></div>`).join('')}
     <p class="verdict">${verdict}</p>
-    <p class="note">${S.discover ? 'The leading style sets the fit score for all decisions. It can change as you play.' : 'Each fit is rated independently out of 100.'}</p>`;
+    <p class="note">Each fit is rated independently out of 100.</p>`;
 }
 
 function dnaReport(decisions){
@@ -1219,7 +1214,7 @@ function dnaReport(decisions){
   if (!result || decisions.length < 3) return '<p>Too few decisions to suggest a style. Try starting points in rally mode.</p>';
   const {fits,top,example,focus,strength} = result;
   const heading = fits.length === 1 ? STYLES[top].name : 'Mixed style';
-  const explanation = fits.length === 1 ? STYLES[top].short : new Intl.ListFormat('en').format(fits.map(k => STYLES[k].name)) + ' finished within two points. Try each in practice mode.';
+  const explanation = fits.length === 1 ? STYLES[top].short : new Intl.ListFormat('en').format(fits.map(k => STYLES[k].name)) + ' finished within two points. Try each in another tiebreak.';
   return `<section class="dna-report">
     <p class="note">Your playing style · ${decisions.length} decisions in this tiebreak</p>
     <h2>${heading}</h2><p>${explanation}</p>
@@ -1253,8 +1248,8 @@ function renderReport(){
     <button class="mclose" type="button" id="closeReport" aria-label="Close report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <span class="pill ${won ? 'win' : 'lose'}">${won ? 'Tiebreak won' : 'Tiebreak lost'}</span>
     <h2>${S.score.me}–${S.score.opp} against ${aLower(S.oppStyle)}</h2>
-    <p class="muted">${S.discover ? 'Discovery' : 'Practice'} · Decisions scored against ${STYLES[S.style].name}.</p>
-    ${discoveryPage ? dnaReport(D) : ''}
+    <p class="muted">You chose to play as ${aLower(S.style)}.</p>
+    ${dnaReport(D)}
     <div class="cats">${cats.map(([n, v]) => `<div class="cat"><span>${n}</span><strong class="${tone(v)}">${v}%</strong></div>`).join('')}</div>
     ${meter.outerHTML}
     <h3 style="margin-top:18px">Decisions to review</h3>
@@ -1275,18 +1270,6 @@ function buildSetup(){
     `<div><input type="radio" name="style" id="style-${k}" value="${k}" ${k === S.style ? 'checked' : ''}><label for="style-${k}">${styleIcon(k)}<span><b>${v.name}</b><span><span class="lg">${v.blurb}</span><span class="sh">${v.short}</span></span></span></label></div>`).join('');
   $('#oppPick').innerHTML = [['random', 'Random'], ...Object.entries(STYLES).map(([k, v]) => [k, v.name])].map(([k, n]) =>
     `<span><input type="radio" name="opp" id="opp-${k}" value="${k}" ${k === S.oppChoice ? 'checked' : ''}><label for="opp-${k}">${STYLES[k] ? styleIcon(k, 'sm') : '<span class="sicon sm s-rand"><i data-lucide="shuffle"></i></span>'}${n}</label></span>`).join('');
-  $('#goalPick')?.addEventListener('change', updateGoal);
-  updateGoal();
-}
-
-function updateGoal(){
-  if (!discoveryPage) return;
-  const discover = $('#discover').checked;
-  $('#stylePick').hidden = discover;
-  $('#styleHint').textContent = discover
-    ? 'Play as you normally would. We’ll compare your decisions with three styles and suggest a drill.'
-    : 'Pick a style. We’ll score every decision against that plan.';
-
 }
 
 const svg = $('#court');
@@ -1337,14 +1320,9 @@ $('#go').addEventListener('click', () => {
   if (S.sit && S.sit.kind === 'serve') playServe(); else playShot();
 });
 function syncSetup(train){
-  if (discoveryPage){
-    $('#discover').checked = !train && S.discover;
-    $('#practice').checked = !$('#discover').checked;
-  }
-  if (train || !S.discover) $('#style-' + (train || S.style)).checked = true;
+  $('#style-' + (train || S.style)).checked = true;
   $('#opp-' + S.oppChoice).checked = true;
   $('#mode-' + S.mode).checked = true;
-  updateGoal();
 }
 function openSetup(train){
   if (S.busy) return;

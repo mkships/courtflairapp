@@ -327,6 +327,7 @@ dd{font-weight:600}
 .style-help{display:block;color:var(--green);font-size:14px;margin-top:8px;text-decoration:underline}
 .footnote{border-top:1px solid var(--line);padding-top:20px}
 .footnote p{font-size:15px}
-@media(max-width:1050px){.mast nav{gap:19px}}
+@media(max-width:1120px){.mast nav{gap:19px}}
+@media(min-width:901px) and (max-width:1000px){.mast nav{font-size:13px;gap:14px}}
 /* Keep the embedded Index panel in the full breakdown only. */
 .challenge video{aspect-ratio:16/9;object-fit:cover;object-position:left center}

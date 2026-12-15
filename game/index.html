@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Play a match · CourtFlair</title>
-<meta name="description" content="Choose a playing style and test your shot selection in a tactical tennis tiebreak.">
+<title>Discover your playing style · CourtFlair</title>
+<meta name="description" content="Play a tiebreak and see which playing style best fits your decisions.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#3D7658">
@@ -13,12 +13,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Big+Shoulders+Display:wght@800&family=Figtree:wght@700&display=swap">
 <link rel="stylesheet" href="/css/styles.css">
 <link rel="stylesheet" href="/css/mobile.css" media="(max-width:640px)">
+<link rel="stylesheet" href="/css/dna.css">
 </head>
 <body>
 <div class="app">
   <header class="top">
     <a class="brand" href="/" aria-label="CourtFlair home" style="color:inherit;text-decoration:none"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#D9F24B" stroke="#9FB321" stroke-width="1"/><path d="M4.2 8.5C8.5 11 8.5 17 4.2 19.5M23.8 8.5C19.5 11 19.5 17 23.8 19.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>CourtFlair</a>
-    <p class="tag">Tennis is hard. Every shot is a choice. Sharpen yours and become the player you want to be.</p>
+    <p class="tag">Discover your playing style</p>
     <div class="top-actions">
       <button class="tbtn" type="button" id="soundBtn" aria-pressed="true" title="Sound"><i data-lucide="volume-2" class="on"></i><i data-lucide="volume-x" class="off"></i><span class="lbl" id="soundLabel">Sound on</span></button>
       <button class="tbtn" type="button" id="settingsBtn"><i data-lucide="settings-2"></i><span class="lbl">Match settings</span></button>
@@ -103,8 +104,8 @@
 <div class="modal" id="setupModal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
     <a href="/" style="display:inline-block;color:inherit;margin-bottom:14px;text-decoration:none">← CourtFlair home</a>
-    <h2 id="setupTitle">Set up your match</h2>
-    <p class="muted" style="margin-bottom:16px">Every decision is scored against the style you pick, not one textbook answer.</p>
+    <h2 id="setupTitle">Discover your playing style</h2>
+    <p class="muted" style="margin-bottom:16px">Pick the style you think suits you. We’ll score the tiebreak against that style and compare your choices with all three.</p>
     <h3 class="sec">Your style</h3>
     <div class="styles" id="stylePick"></div>
     <h3 class="sec">Opponent</h3>
@@ -115,7 +116,7 @@
       <span><input type="radio" name="mode" id="mode-rally" value="rally"><label for="mode-rally"><i data-lucide="repeat"></i>Rally</label></span>
     </div>
     <div class="cta">
-      <button class="go start" id="start" type="button"><i data-lucide="play"></i><span id="startLabel">Start match</span></button>
+      <button class="go start" id="start" type="button"><i data-lucide="play"></i><span id="startLabel">Start tiebreak</span></button>
       <button class="go ghost" id="resume" type="button" hidden><span class="lg">Back to the match</span><span class="sh">Resume</span></button>
     </div>
   </div>
