@@ -39,7 +39,9 @@ function update() {
   ].filter(Boolean).join('\n\n');
 }
 $('.settings').oninput = update;
-$('#copy').onclick = () => copyText($('#copy'), $('#prompt').textContent);
+$('#copy').onclick = () => copyText($('#copy'), $('#prompt').textContent, () => {
+  $('#next').textContent = 'Copied. Now paste it into your AI agent, attach your clip and send.';
+});
 $('#reset').onclick = () => {
   $('#player').selectedIndex = 0;
   $('#style').selectedIndex = 0;

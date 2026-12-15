@@ -65,12 +65,13 @@ if (feature) {
     </div>`;
 }
 
-export async function copyText(button, text) {
+export async function copyText(button, text, done) {
   const original = button.innerHTML;
   try {
     await navigator.clipboard.writeText(text);
     button.innerHTML = '<cf-icon name="check"></cf-icon>Copied';
     button.disabled = true;
+    done?.();
     setTimeout(() => { button.innerHTML = original; button.disabled = false; }, 1600);
   } catch {
     window.prompt('Copy this text', text);

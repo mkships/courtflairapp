@@ -332,3 +332,11 @@ dd{font-weight:600}
 @media(max-width:900px){
   .method{grid-template-columns:1fr;gap:28px}
 }
+
+/* Video review: three steps from prompt to AI agent */
+.steps{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:white;font-size:14px;color:var(--muted);line-height:1.45}
+.steps cf-icon{width:20px;height:20px;color:var(--green);margin-top:1px}
+.steps b{display:block;color:var(--ink);font-weight:620;font-size:15px;margin-bottom:2px}
+.output .next{font-size:13px;color:#b9cbbf;margin-top:12px;max-width:none;text-align:center}
+@media(max-width:800px){.steps{grid-template-columns:1fr;gap:8px}}
