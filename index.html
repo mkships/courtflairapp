@@ -1,133 +1,66 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CourtFlair</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#3D7658">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Big+Shoulders+Display:wght@800&family=Figtree:wght@700&display=swap">
-<link rel="stylesheet" href="css/styles.css">
-<link rel="stylesheet" href="css/mobile.css" media="(max-width:640px)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CourtFlair — The intelligence behind every shot</title>
+  <meta name="description" content="Explore iconic tennis rallies, test your decisions against the pros and play a tactical tiebreak.">
+  <meta name="theme-color" content="#0e3528">
+  <meta property="og:title" content="CourtFlair — The intelligence behind every shot">
+  <meta property="og:description" content="Explore iconic tennis rallies, test your decisions against the pros and play a tactical tiebreak.">
+  <meta property="og:image" content="https://courtflair.vercel.app/court.svg">
+  <meta property="og:url" content="https://courtflair.vercel.app/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="/css/site.css">
+  <link rel="preload" as="image" href="/court.svg">
+  <script type="module" src="/js/site.js"></script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#D9F24B" stroke="#9FB321" stroke-width="1"/><path d="M4.2 8.5C8.5 11 8.5 17 4.2 19.5M23.8 8.5C19.5 11 19.5 17 23.8 19.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>CourtFlair</div>
-    <p class="tag">Tennis is hard. Every shot is a choice. Sharpen yours and become the player you want to be.</p>
-    <div class="top-actions">
-      <button class="tbtn" type="button" id="soundBtn" aria-pressed="true" title="Sound"><i data-lucide="volume-2" class="on"></i><i data-lucide="volume-x" class="off"></i><span class="lbl" id="soundLabel">Sound on</span></button>
-      <button class="tbtn" type="button" id="settingsBtn"><i data-lucide="settings-2"></i><span class="lbl">Match settings</span></button>
-    </div>
-  </header>
+<a href="#main" class="skip">Skip to content</a>
+<header></header>
+<main id="main">
 
-  <main class="arena">
-    <aside class="side side-l" aria-label="How to play and last decision">
-      <div class="card guide" id="guide">
-        <button class="fold" id="guideToggle" type="button" aria-expanded="true" aria-controls="guideBody"><span>How to play</span><i class="pm" aria-hidden="true"></i></button>
-        <div id="guideBody">
-        <h3>How a turn works</h3>
-        <ol class="turn">
-          <li><span class="ti">1</span><p><b>Aim.</b> Tap a zone on their side. On serve: wide, body or T.</p></li>
-          <li><span class="ti">2</span><p><b>Shot.</b> Drive, loop or slice. On serve: flat, slice or kick.</p></li>
-          <li><span class="ti">3</span><p><b>Recover.</b> Tap where you move after the shot.</p></li>
-        </ol>
-        <h3>How you're scored</h3>
-        <div class="wbar">
-          <span style="flex:40; --c:var(--accent)"><b>40%</b><small>Fundamentals</small></span>
-          <span style="flex:40; --c:var(--board)"><b>40%</b><small>Style fit</small></span>
-          <span style="flex:20; --c:var(--surround)"><b>20%</b><small>Matchup</small></span>
-        </div>
-        <p class="rules">Tiebreak to 7, win by 2. You serve first, then two points each. Both players are right-handed.</p>
-        </div>
-      </div>
-      <div class="card" id="feedback"></div>
-    </aside>
-
-    <section class="court-col" aria-label="Court">
-      <div class="board" id="board"></div>
-      <div class="stage">
-      <svg id="court" viewBox="-30 -26 160 160" role="img" aria-label="Tennis court seen from behind your baseline, with stands on both sides. The opponent's side is at the top, split into target zones.">
-        <defs>
-          <linearGradient id="surGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F6547"/><stop offset="1" stop-color="#4E8A67"/></linearGradient>
-          <linearGradient id="courtGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#284F7B"/><stop offset="1" stop-color="#3466A0"/></linearGradient>
-          <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C1E15"/><stop offset="1" stop-color="#173627"/></linearGradient>
-          <pattern id="hatch" width="1.3" height="1.3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.3" height="1.3" fill="rgba(255,255,255,0)"/><line x1="0" y1="0" x2="0" y2="1.3" stroke="rgba(255,255,255,.22)" stroke-width=".42"/></pattern>
-          <pattern id="mesh" width=".7" height=".7" patternUnits="userSpaceOnUse"><path d="M0 0H.7M0 0V.7" stroke="rgba(8,12,18,.55)" stroke-width=".1" fill="none"/></pattern>
-        </defs>
-        <g id="static"></g>
-        <g id="stands"></g>
-        <g id="zones"></g>
-        <g id="ground"></g>
-        <g id="far"></g>
-        <g id="net"></g>
-        <g id="near"></g>
-        <g id="fx"></g>
-      </svg>
-      </div>
-      <div class="legend"><span><i class="sw h"></i>Sideline zones: more pressure, more errors</span><span><i class="sw a"></i>Ball flight preview</span><span><i class="sw c"></i>Their angles after your shot</span></div>
-    </section>
-
-    <aside class="side side-r" aria-label="This point">
-      <div class="card" id="pointCard"></div>
-      <div class="card meter" id="meter"></div>
-    </aside>
-  </main>
-</div>
-
-<div class="dock" id="dock">
-  <div class="dock-top">
-    <div class="dock-sit" id="dockSit" aria-live="polite"></div>
-    <button class="dock-toggle" id="dockToggle" type="button" aria-expanded="true" aria-controls="dockDecide">Hide controls</button>
-  </div>
-  <div class="dock-decide" id="dockDecide">
-    <div class="steps" id="steps"></div>
-    <div class="pf">
-      <div class="pf-head"><span>Shot profile, side view</span><b id="pfNote"></b></div>
-      <div class="pf-box">
-        <svg id="profile" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <span class="pf-l" style="left:12%">You</span><span class="pf-l" style="left:51%">Net</span><span class="pf-l" style="left:90%">Them</span>
+  <section class="hero">
+    <div class="wrap">
+      <h1>The intelligence<br>behind <em>every shot.</em></h1>
+      <p>Break down iconic rallies, test your instincts and learn to think like a tennis player.</p>
+      <div class="actions">
+        <a class="btn lime" href="/classics"><cf-icon name="play"></cf-icon>Explore Classics</a>
+        <a class="btn outline" href="/classics/federer-nadal-ao-2017/play"><cf-icon name="target"></cf-icon>Play the Rally</a>
       </div>
     </div>
-  </div>
-  <div class="dock-row">
-    <div class="shots" id="shots" role="group" aria-label="Shot type"></div>
-    <button class="go" id="go" type="button">Play shot</button>
-  </div>
-</div>
-
-<div class="modal" id="setupModal" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
-    <h2 id="setupTitle">Set up your match</h2>
-    <p class="muted" style="margin-bottom:16px">Every decision is scored against the style you pick, not one textbook answer.</p>
-    <h3 class="sec">Your style</h3>
-    <div class="styles" id="stylePick"></div>
-    <h3 class="sec">Opponent</h3>
-    <div class="opps" id="oppPick"></div>
-    <h3 class="sec">Points start with</h3>
-    <div class="opps" id="modePick">
-      <span><input type="radio" name="mode" id="mode-serve" value="serve" checked><label for="mode-serve"><i data-lucide="zap"></i>Serve</label></span>
-      <span><input type="radio" name="mode" id="mode-rally" value="rally"><label for="mode-rally"><i data-lucide="repeat"></i>Rally</label></span>
+  </section>
+  <section class="wrap feature" aria-label="Featured classic"></section>
+  <section class="training">
+    <div class="wrap split">
+      <div>
+        <p class="label">CourtFlair Play</p>
+        <h2>What would you<br>play <em>next?</em></h2>
+        <p>Pick your style and play a tiebreak to seven. Choose where to aim, how to hit and where to recover. Get feedback after each decision.</p>
+        <a class="btn lime" href="/game">Play a match <cf-icon name="launch"></cf-icon></a>
+      </div>
+      <a class="diagram" href="/game" aria-label="Start the interactive tennis game">
+        <svg viewBox="0 0 540 325" fill="none" aria-hidden="true">
+          <path d="M124 32H416L520 296H20Z" fill="#3466a0" stroke="white" stroke-width="2"/>
+          <path d="M161 32 80 296M379 32l81 264M153 59H387M106 211H434M270 59V211" stroke="white" stroke-width="2"/>
+          <path d="M73 120h394v13H73z" fill="#0d293b"/><path d="M73 120h394" stroke="white" stroke-width="3"/>
+          <path d="M405 278Q352 54 179 45" stroke="#d9f24b" stroke-width="3" stroke-dasharray="6 5"/>
+          <circle cx="405" cy="278" r="11" fill="white" stroke="#14342a" stroke-width="3"/>
+          <circle cx="289" cy="34" r="10" fill="#ff9b57" stroke="#14342a" stroke-width="3"/>
+          <circle cx="179" cy="45" r="7" fill="#d9f24b"/><circle cx="179" cy="45" r="17" stroke="#d9f24b" stroke-width="2"/>
+        </svg>
+      </a>
     </div>
-    <div class="cta">
-      <button class="go start" id="start" type="button"><i data-lucide="play"></i><span id="startLabel">Start match</span></button>
-      <button class="go ghost" id="resume" type="button" hidden><span class="lg">Back to the match</span><span class="sh">Resume</span></button>
-    </div>
-  </div>
-</div>
-
-<div class="modal" id="reportModal" hidden>
-  <div class="modal-card wide" id="report" role="dialog" aria-modal="true" aria-label="Match report"></div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-<script src="js/rules.js"></script>
-<script src="js/app.js"></script>
-<!-- Vercel Web Analytics: the script is served by Vercel under /_vercel/insights once Analytics is enabled for the project -->
-<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
-<script defer src="/_vercel/insights/script.js"></script>
+  </section>
+  <section class="wrap extras">
+    <a href="/index"><p class="label">CourtFlair Index</p><h2>What makes a great shot?</h2><p>Weigh placement, selection and trajectory in the interactive shot calculator.</p><span class="textlink">Explore the Index <cf-icon name="arrow"></cf-icon></span></a>
+    <a href="/lab"><p class="label">CourtFlair Lab</p><h2>Analyse your own rally</h2><p>See how we used Astra to review the 2017 final and try the same process on your footage.</p><span class="textlink">Read the guide <cf-icon name="arrow"></cf-icon></span></a>
+  </section>
+</main>
+<footer></footer>
 </body>
 </html>

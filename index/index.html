@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CourtFlair Index · How we rate a shot</title>
+  <meta name="description" content="Try the CourtFlair Index calculator and explore how placement, selection and trajectory shape a shot rating.">
+  <meta name="theme-color" content="#0e3528">
+  <meta property="og:title" content="CourtFlair Index · How we rate a shot">
+  <meta property="og:description" content="Try the CourtFlair Index calculator and explore how placement, selection and trajectory shape a shot rating.">
+  <meta property="og:image" content="https://courtflair.vercel.app/court.svg">
+  <meta property="og:url" content="https://courtflair.vercel.app/index">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="/css/site.css">
+  <script type="module" src="/js/calculator.js"></script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header></header>
+<main id="main">
+
+  <section class="wrap intro">
+    <p class="label">Scoring methodology</p>
+    <h1>CourtFlair <em>Index</em></h1>
+    <p>What makes a great shot? Start with a real example, then move the sliders to see how each decision affects the score.</p>
+  </section>
+  <section class="wrap columns calculator">
+    <div>
+      <label for="example" class="label">Australian Open 2017</label>
+      <select id="example"></select>
+      <p id="note"></p>
+      <a id="watch" class="textlink">Explore this shot <cf-icon name="arrow"></cf-icon></a>
+      <div id="inputs"></div>
+    </div>
+    <div class="result">
+      <p class="label" id="kind">Estimated shot rating</p>
+      <output for="placement selection trajectory" id="score"></output><span>/100</span>
+      <p id="formula"></p>
+      <button class="textlink" id="reset">Reset to original ratings</button>
+    </div>
+  </section>
+  <section class="wrap article">
+    <h2>How to read the score</h2>
+    <h3>Placement · 40%</h3>
+    <p>Where did the ball land relative to the opponent? Depth can push them back. A short angle can take them outside the court. A ball down the middle can deny them both angles.</p>
+    <h3>Selection · 35%</h3>
+    <p>Was the risk worth it? When Federer was stretched wide on <a href="/classics/federer-nadal-ao-2017#shot-4">shot four</a>, a defensive slice bought him time to recover. That choice earned 94 for selection.</p>
+    <h3>Trajectory · 25%</h3>
+    <p>Did the shape of the flight serve the purpose of the shot? A high loop can create time. A flatter drive can take it away. Height and flight are estimates from one camera angle.</p>
+    <h3>Where the numbers come from</h3>
+    <p>The three ratings are editorial judgements on a 0–100 scale. The Index is their weighted average, rounded to the nearest whole number. Exact halves round to the nearest even number. A one-point gap is too small to settle a debate.</p>
+    <p>The <a href="/game">interactive tiebreak</a> has a separate decision score. It weights fundamentals at 40%, style fit at 40% and the opponent matchup at 20%.</p>
+  </section>
+</main>
+<footer></footer>
+</body>
+</html>
