@@ -1,5 +1,6 @@
 import {mountReplay} from './court.js';
-import {copyText} from './site.js';
+import {copyText, scoreboard} from './site.js';
+document.querySelector('#headboard')?.insertAdjacentHTML('afterbegin', scoreboard);
 import {shots} from './ao2017.js';
 import {metrics} from './scoring.js';
 
@@ -13,10 +14,11 @@ for (const shot of shots) {
   marker.textContent = shot.id;
   marker.title = 'Shot ' + shot.id + ' · ' + shot.player + ' · ' + shot.stroke;
   marker.setAttribute('aria-label', marker.title);
+  marker.className = shot.player === 'Nadal' ? 'k-n' : 'k-f';
   marker.onclick = () => select(shot);
   timeline.append(marker);
   const row = document.createElement('li');
-  row.textContent = `0:${shot.contact.toFixed(2).padStart(5,'0')} — ${shot.note} (${shot.score}/100)`;
+  row.textContent = `0:${shot.contact.toFixed(2).padStart(5,'0')} · ${shot.player} · ${shot.note} (${shot.score}/100)`;
   $('.transcript ol').append(row);
 }
 

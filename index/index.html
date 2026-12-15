@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scoring · CourtFlair</title>
-  <meta name="description" content="See how placement, shot selection and trajectory affect a rally rating.">
+  <title>Shot ratings · CourtFlair</title>
+  <meta name="description" content="See how placement, shot selection and trajectory add up to a shot rating out of 100, and how your playing style changes the right choice.">
   <meta name="theme-color" content="#0e3528">
-  <meta property="og:title" content="Scoring · CourtFlair">
-  <meta property="og:description" content="See how placement, shot selection and trajectory affect a rally rating.">
+  <meta property="og:title" content="Shot ratings · CourtFlair">
+  <meta property="og:description" content="See how placement, shot selection and trajectory add up to a shot rating out of 100, and how your playing style changes the right choice.">
   <meta property="og:image" content="https://courtflair.vercel.app/court.svg">
   <meta property="og:url" content="https://courtflair.vercel.app/index">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/inter-latin-wght.woff2" crossorigin>
+  <link rel="stylesheet" href="/css/chrome.css">
   <link rel="stylesheet" href="/css/site.css">
   <script type="module" src="/js/calculator.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -24,7 +25,7 @@
 <main id="main">
   <section class="wrap intro">
     <h1>What makes a good shot?</h1>
-    <p>Pick a situation and try a playing style. The ball lands in the same place. What changes is whether the shot sets up the next ball you want.</p>
+    <p>Pick a situation, then a playing style. The ball lands in the same place every time. What changes is whether the shot sets up the next ball that style wants.</p>
   </section>
   <section class="wrap scoring">
     <div class="columns calculator">
@@ -34,21 +35,22 @@
         <p id="note"></p>
         <label for="style">Playing style</label>
         <select id="style">
-          <option value="neutral">No preference</option>
+          <option value="neutral">No fixed style</option>
           <option value="agg">Aggressive baseliner</option>
           <option value="all">All-court player</option>
+          <option value="cp">Counterpuncher</option>
           <option value="moon">Moonballer</option>
         </select>
         <div id="inputs"></div>
       </div>
       <div class="result" aria-live="polite">
-        <p class="label">Shot rating</p>
+        <p class="label">CourtFlair Index</p>
         <output id="score"></output><span>/100</span>
         <p id="reason"></p><p id="advice"></p>
-        <button class="textlink" id="reset">Reset ratings</button>
+        <button class="textlink" id="reset"><cf-icon name="reset"></cf-icon>Reset sliders</button>
       </div>
     </div>
-    <div class="between footnote"><p>These are practice examples. Move a slider to see what would change.</p>
+    <div class="between footnote"><p>These three situations are worked examples. Move a slider to see how each part changes the score.</p>
       <a class="textlink" id="review" href="/lab">Review your own footage <cf-icon name="arrow"></cf-icon></a></div>
   </section>
 </main>

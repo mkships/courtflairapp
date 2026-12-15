@@ -1,44 +1,27 @@
+import './icons.js';
 import {court, hasMedia} from './court.js';
 if (hasMedia) document.documentElement.classList.add('local-media');
 
 const classic = '/classics/federer-nadal-ao-2017';
-const paths = {
-  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
-  lab: 'M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14h8',
-  arrow: 'M4 12h16m-7-7 7 7-7 7',
-  launch: 'M5 19 19 5M5 5h14v14',
-  down: 'm6 9 6 6 6-6',
-  menu: 'M2 8h20M2 16h20',
-  close: 'm5 5 14 14M5 19 19 5',
-  play: 'M6 4.8a1 1 0 0 1 1.5-.87l12 7.2a1 1 0 0 1 0 1.74l-12 7.2A1 1 0 0 1 6 19.2Z',
-  target: 'M12 2v5m0 10v5M2 12h5m10 0h5M12 4a8 8 0 1 0 .01 0M12 11a1 1 0 1 0 .01 0',
-  copy: 'M9 9h11v12H9zM5 15H3V3h11v2',
-  link: 'M10 13a5 5 0 0 0 7 .3l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.3l-4 4a5 5 0 0 0 7 7l2-2',
-};
-customElements.define('cf-icon', class extends HTMLElement {
-  connectedCallback() {
-    const name = this.getAttribute('name');
-    this.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${name === 'play' ? 'currentColor':'none'}"
-      stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
-  }
-});
 const logo = `<a class="logo" href="/" aria-label="CourtFlair home">
   <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#d9f24b"/>
   <path d="M2.5 11Q17 18 2.5 25M33.5 11Q19 18 33.5 25" fill="none" stroke="#0a3426" stroke-width="2.6" transform="rotate(-32 18 18)"/></svg>CourtFlair</a>`;
-const links = [[classic+'/play','Rally IQ'], ['/game','Tennis DNA'], ['/classics', 'Classics'], ['/index','Shot ratings'], ['/lab','Video review']];
+const links = [[classic+'/play','Rally IQ','target'], ['/game','Tennis DNA','dna'], ['/classics','Classics','classics'], ['/index','Shot ratings','chart'], ['/lab','Video review','video']];
 const here = location.pathname.replace(/\/$/, '') || '/';
-function link([path, text]) {
+function link([path, text, icon], withIcon) {
   const active = here === path || (path === '/classics' && here === classic);
-  return `<a href="${path}" ${active ? 'aria-current="page"' : ''}>${text}</a>`;
+  return `<a href="${path}" ${active ? 'aria-current="page"' : ''}>${withIcon ? `<cf-icon name="${icon}"></cf-icon>` : ''}${text}</a>`;
 }
 
-document.querySelector('header').innerHTML = `<div class="wrap mast">
+const header = document.querySelector('header');
+header.classList.add('site-header');
+header.innerHTML = `<div class="wrap mast">
   ${logo}
   <nav id="nav" aria-label="Main">
-    ${links.slice(0,-1).map(link).join('')}
+    ${links.slice(0,-1).map(l => link(l, true)).join('')}
   </nav>
-  ${here === '/lab' ? '<a class="btn lime" href="/lab/courtflair-review/SKILL.md" download="SKILL.md"><cf-icon name="download"></cf-icon>SKILL.md</a>' : '<a class="btn lime" href="/lab">Video review <cf-icon name="arrow"></cf-icon></a>'}
-  <button class="burger" aria-expanded="false" aria-label="Toggle menu" aria-controls="nav"><cf-icon name="menu"></cf-icon></button>
+  <a class="mast-cta" href="/lab"${here === '/lab' ? ' aria-current="page"' : ''}><cf-icon name="video"></cf-icon>Video review</a>
+  <button class="burger" aria-expanded="false" aria-label="Open menu" aria-controls="nav"><cf-icon name="menu"></cf-icon></button>
 </div>`;
 const menu = document.querySelector('.burger');
 const nav = document.querySelector('#nav');
@@ -46,8 +29,8 @@ const nav = document.querySelector('#nav');
 function toggle(open) {
   nav.classList.toggle('open', open);
   menu.setAttribute('aria-expanded', open);
+  menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   menu.innerHTML = `<cf-icon name="${open?'close':'menu'}"></cf-icon>`;
-
 }
 menu.onclick = () => toggle(!nav.classList.contains('open'));
 for (const event of ['click','focusin']) document.addEventListener(event, e => {
@@ -58,8 +41,22 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (nav.classList.contains('open')) { toggle(false); menu.focus(); }
 });
-document.querySelector('footer').innerHTML = `<div class="wrap foot">${logo}
-  <nav aria-label="Footer">${links.map(link).join('')}</nav></div>`;
+const footer = document.querySelector('footer');
+if (footer) {
+footer.classList.add('site-footer');
+const groups = [['Play', [links[0], links[1]]], ['Learn', [links[2], links[3]]], ['Review', [links[4], ['/lab/courtflair-review/SKILL.md','Download the skill']]]];
+footer.innerHTML = `<div class="wrap foot">
+  <div class="foot-about">${logo}<p>Shot-by-shot tennis analysis: for pro rallies here, and for your own clips through your AI agent.</p></div>
+  <nav aria-label="Footer">${groups.map(([title, items]) => `<div><b>${title}</b>${items.map(l => l[0].endsWith('.md') ? `<a href="${l[0]}" download="SKILL.md">${l[1]}</a>` : link(l)).join('')}</div>`).join('')}</nav>
+  <p class="foot-note">Ratings on this site are our estimates from broadcast video, not measured data.</p></div>`;
+}
+
+// The score when the rally started: fifth set, Federer up 4-3, Nadal serving at deuce.
+export const scoreboard = `<table class="board" aria-label="Score when the rally started">
+  <thead><tr><th scope="col">Fifth set, deuce</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col"><span class="sr">Game</span></th></tr></thead>
+  <tbody><tr><th scope="row">Federer</th><td><b>6</b></td><td>3</td><td><b>6</b></td><td>3</td><td class="live">4</td><td class="pts">40</td></tr>
+  <tr><th scope="row">Nadal <i title="Serving" aria-label="serving"></i></th><td>4</td><td><b>6</b></td><td>1</td><td><b>6</b></td><td class="live">3</td><td class="pts">40</td></tr></tbody>
+</table>`;
 
 const feature = document.querySelector('.feature');
 if (feature) {
@@ -71,21 +68,103 @@ if (feature) {
       ${cover}
     </a>
     <div>
-      <p class="label">${here==='/'?'Featured classic':'Classic 01'}</p>
+      <p class="label">${here==='/'?'Featured rally':'Melbourne, January 2017'}</p>
       <h2>Federer <i>vs</i> Nadal</h2>
       <p class="meta">Australian Open 2017 <span>Final</span> <span>26 shots</span></p>
-      <p>Two shots before the winner, Federer pulls Nadal wide. Step through the point to see how the space opened up.</p>
+      <p>Federer pulls Nadal wide two shots before the winner. Step through all 26 shots to see how the line opened.</p>
+      ${scoreboard}
       <div class="actions"><a class="btn dark" href="${classic}">${hasMedia ? 'Watch' : 'View'} breakdown <cf-icon name="arrow"></cf-icon></a>
       <a class="textlink" href="${classic}/play"><cf-icon name="target"></cf-icon>Rally IQ</a></div>
     </div>`;
 }
 
-export async function copyText(button, text) {
+// Replace each browser select with a listbox drawn in the site's style. The select stays in the
+// page, hidden, so labels, values and change events keep working for the code that reads it.
+function dropdown(select) {
+  const wrap = document.createElement('div');
+  wrap.className = 'cf-select';
+  select.before(wrap);
+  const label = document.querySelector(`label[for="${select.id}"]`);
+  if (label && !label.id) label.id = select.id + '-label';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.id = select.id + '-button';
+  button.setAttribute('role', 'combobox');
+  button.setAttribute('aria-haspopup', 'listbox');
+  button.setAttribute('aria-controls', select.id + '-list');
+  if (label) button.setAttribute('aria-labelledby', `${label.id} ${button.id}`);
+  const list = document.createElement('ul');
+  list.id = select.id + '-list';
+  list.setAttribute('role', 'listbox');
+  list.hidden = true;
+  wrap.append(button, list, select);
+  select.tabIndex = -1;
+  select.setAttribute('aria-hidden', 'true');
+  let active = 0;
+
+  function sync() {
+    const chosen = select.options[select.selectedIndex];
+    button.innerHTML = `<span>${chosen ? chosen.text : ''}</span><cf-icon name="down"></cf-icon>`;
+    button.disabled = select.disabled;
+    list.innerHTML = [...select.options].map((o, i) =>
+      `<li role="option" id="${select.id}-option-${i}" aria-selected="${i === select.selectedIndex}"><span>${o.text}</span>${i === select.selectedIndex ? '<cf-icon name="check"></cf-icon>' : ''}</li>`).join('');
+    mark(active);
+  }
+  function mark(i) {
+    active = Math.max(0, Math.min(select.options.length - 1, i));
+    [...list.children].forEach((li, n) => li.classList.toggle('active', n === active));
+    if (!list.hidden) {
+      button.setAttribute('aria-activedescendant', `${select.id}-option-${active}`);
+      list.children[active]?.scrollIntoView({block: 'nearest'});
+    } else button.removeAttribute('aria-activedescendant');
+  }
+  function open(show) {
+    list.hidden = !show;
+    button.setAttribute('aria-expanded', show);
+    mark(show ? select.selectedIndex : active);
+  }
+  function choose(i) {
+    const changed = i !== select.selectedIndex;
+    select.selectedIndex = i;
+    open(false);
+    if (changed) for (const type of ['input', 'change']) select.dispatchEvent(new Event(type, {bubbles: true}));
+  }
+  // Code elsewhere sets these directly, so keep the drawn control in step with them.
+  for (const prop of ['value', 'selectedIndex', 'disabled']) {
+    const native = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, prop)
+      || Object.getOwnPropertyDescriptor(HTMLElement.prototype, prop);
+    Object.defineProperty(select, prop, {
+      get() { return native.get.call(select); },
+      set(v) { native.set.call(select, v); sync(); }
+    });
+  }
+  new MutationObserver(sync).observe(select, {childList: true});
+  button.onclick = () => open(list.hidden);
+  label?.addEventListener('click', e => { e.preventDefault(); button.focus(); });
+  list.onclick = e => { const li = e.target.closest('li'); if (li) { choose([...list.children].indexOf(li)); button.focus(); } };
+  list.onmousemove = e => { const li = e.target.closest('li'); if (li) mark([...list.children].indexOf(li)); };
+  button.onkeydown = e => {
+    const closed = list.hidden;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); closed ? open(true) : mark(active + (e.key === 'ArrowDown' ? 1 : -1)); }
+    else if (e.key === 'Home' && !closed) { e.preventDefault(); mark(0); }
+    else if (e.key === 'End' && !closed) { e.preventDefault(); mark(select.options.length - 1); }
+    else if ((e.key === 'Enter' || e.key === ' ') && !closed) { e.preventDefault(); choose(active); }
+    else if (e.key === 'Escape' && !closed) { e.stopPropagation(); open(false); }
+    else if (e.key === 'Tab' && !closed) open(false);
+  };
+  document.addEventListener('pointerdown', e => { if (!list.hidden && !wrap.contains(e.target)) open(false); });
+  button.setAttribute('aria-expanded', 'false');
+  sync();
+}
+document.querySelectorAll('select').forEach(dropdown);
+
+export async function copyText(button, text, done) {
   const original = button.innerHTML;
   try {
     await navigator.clipboard.writeText(text);
-    button.textContent = 'Copied!';
+    button.innerHTML = '<cf-icon name="check"></cf-icon>Copied';
     button.disabled = true;
+    done?.();
     setTimeout(() => { button.innerHTML = original; button.disabled = false; }, 1600);
   } catch {
     window.prompt('Copy this text', text);

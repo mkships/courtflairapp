@@ -16,6 +16,7 @@ const styles = {
   neutral: 'No playing style specified. Assess the situation without assuming a style.',
   agg: 'I play as an aggressive baseliner. Check whether I took time away and recovered for the next drive.',
   all: 'I play all-court tennis. Check whether my approach earned a manageable volley and I covered the pass.',
+  cp: 'I play as a counterpuncher. Check whether I sent the ball back deep off the opponent’s pace, recovered to the baseline and passed or lobbed when they came in.',
   moon: 'I play as a moonballer. Check whether height and depth gave me time to reset and pushed the opponent back.'
 };
 const selected = new URLSearchParams(location.search).get('style');
@@ -38,7 +39,10 @@ function update() {
   ].filter(Boolean).join('\n\n');
 }
 $('.settings').oninput = update;
-$('#copy').onclick = () => copyText($('#copy'), $('#prompt').textContent);
+$('#copy').onclick = () => copyText($('#copy'), $('#prompt').textContent, () => {
+  $('#next').textContent = 'Copied. Now paste it into your AI agent, attach your clip and send.';
+});
+for (const b of document.querySelectorAll('.starters button')) b.onclick = () => { $('#question').value = b.textContent; update(); };
 $('#reset').onclick = () => {
   $('#player').selectedIndex = 0;
   $('#style').selectedIndex = 0;

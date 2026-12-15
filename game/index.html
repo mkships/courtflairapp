@@ -4,29 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tennis DNA · CourtFlair</title>
-<meta name="description" content="Play a tiebreak and see which playing style best fits your decisions.">
+<meta name="description" content="Play a tiebreak against the computer. Every target, shot and recovery you pick is scored against four playing styles.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#3D7658">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Big+Shoulders+Display:wght@800&family=Figtree:wght@700&display=swap">
+<meta name="theme-color" content="#0e3528">
+<meta property="og:title" content="Tennis DNA · CourtFlair">
+<meta property="og:description" content="Play a tiebreak against the computer. Every target, shot and recovery you pick is scored against four playing styles.">
+<meta property="og:image" content="https://courtflair.vercel.app/court.svg">
+<meta property="og:url" content="https://courtflair.vercel.app/game">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="font" type="font/woff2" href="/assets/inter-latin-wght.woff2" crossorigin>
+<link rel="stylesheet" href="/css/chrome.css">
 <link rel="stylesheet" href="/css/styles.css">
 <link rel="stylesheet" href="/css/mobile.css" media="(max-width:640px)">
 <link rel="stylesheet" href="/css/dna.css">
 </head>
 <body>
+<a href="#arena" class="skip">Skip to the court</a>
+<header></header>
 <div class="app">
-  <header class="top">
-    <a class="brand" href="/" aria-label="CourtFlair home" style="color:inherit;text-decoration:none"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#D9F24B" stroke="#9FB321" stroke-width="1"/><path d="M4.2 8.5C8.5 11 8.5 17 4.2 19.5M23.8 8.5C19.5 11 19.5 17 23.8 19.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>CourtFlair</a>
-    <p class="tag">Discover your playing style</p>
-    <div class="top-actions">
-      <button class="tbtn" type="button" id="soundBtn" aria-pressed="true" title="Sound"><i data-lucide="volume-2" class="on"></i><i data-lucide="volume-x" class="off"></i><span class="lbl" id="soundLabel">Sound on</span></button>
-      <button class="tbtn" type="button" id="settingsBtn"><i data-lucide="settings-2"></i><span class="lbl">Match settings</span></button>
+  <div class="top">
+    <div class="top-title">
+      <p class="eyebrow">Discover your playing style</p>
+      <h1>Tennis DNA</h1>
     </div>
-  </header>
+    <div class="top-actions">
+      <button class="tbtn" type="button" id="soundBtn" aria-pressed="true"><cf-icon name="sound" class="on"></cf-icon><cf-icon name="mute" class="off"></cf-icon><span class="lbl" id="soundLabel">Sound on</span></button>
+      <button class="tbtn" type="button" id="settingsBtn"><cf-icon name="settings"></cf-icon><span class="lbl">Settings</span></button>
+    </div>
+  </div>
 
-  <main class="arena">
+  <main class="arena" id="arena">
     <aside class="side side-l" aria-label="How to play and last decision">
       <div class="card guide" id="guide">
         <button class="fold" id="guideToggle" type="button" aria-expanded="true" aria-controls="guideBody"><span>How to play</span><i class="pm" aria-hidden="true"></i></button>
@@ -37,7 +45,7 @@
           <li><span class="ti">2</span><p><b>Shot.</b> Drive, loop or slice. On serve: flat, slice or kick.</p></li>
           <li><span class="ti">3</span><p><b>Recover.</b> Tap where you move after the shot.</p></li>
         </ol>
-        <h3>How you're scored</h3>
+        <h3>How each shot is scored</h3>
         <div class="wbar">
           <span style="flex:40; --c:var(--accent)"><b>40%</b><small>Fundamentals</small></span>
           <span style="flex:40; --c:var(--board)"><b>40%</b><small>Style fit</small></span>
@@ -70,7 +78,7 @@
         <g id="fx"></g>
       </svg>
       </div>
-      <div class="legend"><span><i class="sw h"></i>Sideline zones: more pressure, more errors</span><span><i class="sw a"></i>Ball flight preview</span><span><i class="sw c"></i>Their angles after your shot</span></div>
+      <div class="legend"><span><i class="sw h"></i>Sideline zones add pressure and errors</span><span><i class="sw a"></i>Path of your shot</span><span><i class="sw c"></i>Angles they can hit after your shot</span></div>
     </section>
 
     <aside class="side side-r" aria-label="This point">
@@ -103,21 +111,21 @@
 
 <div class="modal" id="setupModal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
-    <a href="/" style="display:inline-block;color:inherit;margin-bottom:14px;text-decoration:none">← CourtFlair home</a>
+    <a class="home" href="/"><cf-icon name="back"></cf-icon>CourtFlair home</a>
     <h2 id="setupTitle">Tennis DNA</h2>
-    <p class="muted" style="margin-bottom:16px">Discover your playing style in a tiebreak. Choose a style for scoring, then see how your shots compare with all three.</p>
+    <p class="muted" style="margin-bottom:16px">Play a tiebreak to 7 against the computer. Pick the style you think you play. At the end you see how your choices fit all four styles.</p>
     <h3 class="sec">Your style</h3>
     <div class="styles" id="stylePick"></div>
-    <h3 class="sec">Opponent</h3>
+    <div class="sec-row"><h3 class="sec">Opponent</h3><span class="rand" id="oppRand"></span></div>
     <div class="opps" id="oppPick"></div>
     <h3 class="sec">Points start with</h3>
     <div class="opps" id="modePick">
-      <span><input type="radio" name="mode" id="mode-serve" value="serve" checked><label for="mode-serve"><i data-lucide="zap"></i>Serve</label></span>
-      <span><input type="radio" name="mode" id="mode-rally" value="rally"><label for="mode-rally"><i data-lucide="repeat"></i>Rally</label></span>
+      <span><input type="radio" name="mode" id="mode-serve" value="serve" checked><label for="mode-serve"><cf-icon name="serve"></cf-icon>Serve</label></span>
+      <span><input type="radio" name="mode" id="mode-rally" value="rally"><label for="mode-rally"><cf-icon name="rally"></cf-icon>Rally</label></span>
     </div>
     <div class="cta">
-      <button class="go start" id="start" type="button"><i data-lucide="play"></i><span id="startLabel">Start tiebreak</span></button>
-      <button class="go ghost" id="resume" type="button" hidden><span class="lg">Back to the match</span><span class="sh">Resume</span></button>
+      <button class="go start" id="start" type="button"><cf-icon name="play"></cf-icon><span id="startLabel">Start tiebreak</span></button>
+      <button class="go ghost" id="resume" type="button" hidden><span class="lg">Back to the tiebreak</span><span class="sh">Resume</span></button>
     </div>
   </div>
 </div>
@@ -126,8 +134,8 @@
   <div class="modal-card wide" id="report" role="dialog" aria-modal="true" aria-label="Match report"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script src="/js/rules.js"></script>
+<script type="module" src="/js/site.js"></script>
 <script type="module" src="/js/app.js"></script>
 <!-- Vercel Web Analytics: the script is served by Vercel under /_vercel/insights once Analytics is enabled for the project -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>

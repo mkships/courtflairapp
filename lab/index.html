@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Video review · CourtFlair</title>
-  <meta name="description" content="Create a tennis video review prompt for your AI chat, or download a reusable CourtFlair review skill.">
+  <title>Get your AI to review your tennis · CourtFlair</title>
+  <meta name="description" content="CourtFlair writes a prompt you give to your AI agent with a tennis clip. The agent reviews the point shot by shot. You can also download the review as a skill for your agent.">
   <meta name="theme-color" content="#0e3528">
-  <meta property="og:title" content="Video review · CourtFlair">
-  <meta property="og:description" content="Create a tennis video review prompt for your AI chat, or download a reusable CourtFlair review skill.">
+  <meta property="og:title" content="Get your AI to review your tennis · CourtFlair">
+  <meta property="og:description" content="CourtFlair writes a prompt you give to your AI agent with a tennis clip. The agent reviews the point shot by shot. You can also download the review as a skill for your agent.">
   <meta property="og:image" content="https://courtflair.vercel.app/court.svg">
   <meta property="og:url" content="https://courtflair.vercel.app/lab">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/inter-latin-wght.woff2" crossorigin>
+  <link rel="stylesheet" href="/css/chrome.css">
   <link rel="stylesheet" href="/css/site.css">
   <script type="module" src="/js/lab.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -24,54 +25,66 @@
 <main id="main">
   <div class="wrap lab">
     <div class="lab-title">
-      <h1>Build your video review prompt</h1>
-      <p>Choose what to look for. Copy the prompt into a video-capable AI chat and attach your clip there.</p>
+      <h1>Get your AI to review your tennis</h1>
+      <p>Tell us what to look for and CourtFlair writes the prompt. Give it to your AI agent with your clip, and it reviews the point shot by shot.</p>
     </div>
-    <section class="builder" aria-label="Rally review prompt builder">
+    <ol class="steps">
+      <li><cf-icon name="settings"></cf-icon><span><b>Build the prompt</b>Pick your end, your style and what to review.</span></li>
+      <li><cf-icon name="copy"></cf-icon><span><b>Give it to your AI agent</b>Paste it into any AI chat or agent that can watch video.</span></li>
+      <li><cf-icon name="video"></cf-icon><span><b>Attach your clip</b>Send both. You get a shot chart, the key shot and one drill.</span></li>
+    </ol>
+    <section class="builder" aria-label="Prompt builder">
       <div class="settings">
-        <label for="player">Who should the review focus on?</label>
+        <label for="player">Which player are you?</label>
         <select id="player">
-          <option value="near">Me, starting near the camera</option>
-          <option value="far">Me, starting at the far end</option>
-          <option value="both">Both players</option>
+          <option value="near">I start at the near end</option>
+          <option value="far">I start at the far end</option>
+          <option value="both">Review both players</option>
         </select>
-        <label for="style">Playing style</label>
+        <label for="style">Your playing style</label>
         <select id="style">
-          <option value="neutral">No preference</option>
+          <option value="neutral">No fixed style</option>
           <option value="agg">Aggressive baseliner</option>
           <option value="all">All-court player</option>
+          <option value="cp">Counterpuncher</option>
           <option value="moon">Moonballer</option>
         </select>
-        <a class="style-help" href="/game">Unsure? Try Tennis DNA →</a>
-        <fieldset><legend>What do you want to review?</legend>
-          <label><input type="radio" name="focus" value="point" checked>Full point</label>
-          <label><input type="radio" name="focus" value="serve">Serve + 1</label>
+        <a class="style-help" href="/game">Not sure? Play Tennis DNA to find out<cf-icon name="arrow"></cf-icon></a>
+        <fieldset><legend>What should the review cover?</legend>
+          <label><input type="radio" name="focus" value="point" checked>The whole point</label>
+          <label><input type="radio" name="focus" value="serve">Serve and next shot</label>
           <label><input type="radio" name="focus" value="recovery">Court position</label>
           <label><input type="radio" name="focus" value="choice">Shot selection</label>
         </fieldset>
-        <label for="question">Ask about a shot <span>(optional)</span></label>
+        <label for="question">A question about one shot <span>(optional)</span></label>
         <textarea id="question" rows="3" maxlength="500" placeholder="Should I have come in behind my second forehand?"></textarea>
+        <div class="starters" aria-label="Example questions">
+          <button type="button">Should I have come to the net?</button>
+          <button type="button">Was my serve target right?</button>
+          <button type="button">Where should I have recovered?</button>
+        </div>
         <label class="check"><input id="ratings" type="checkbox" checked> Include CourtFlair Index scores</label>
-        <label class="check"><input id="overlay" type="checkbox"> Request an annotated video</label>
-        <small id="export-note" hidden>Requires an AI tool that can edit video. Otherwise you’ll get a list of edits with timestamps.</small>
+        <label class="check"><input id="overlay" type="checkbox"> Ask for an annotated video</label>
+        <small id="export-note" hidden>This needs an AI tool that can edit video. If yours cannot, you get a list of edits with timestamps instead.</small>
       </div>
       <div class="output">
-        <div class="between"><b>Your prompt</b><button class="textlink" id="reset">Reset</button></div>
-        <div tabindex="0" id="prompt" role="region" aria-label="Generated prompt"></div>
-        <button class="btn lime" id="copy"><cf-icon name="copy"></cf-icon>Copy prompt</button>
+        <div class="between"><b>Prompt for your AI agent</b><button class="textlink" id="reset"><cf-icon name="reset"></cf-icon>Reset</button></div>
+        <div tabindex="0" id="prompt" role="region" aria-label="Prompt for your AI agent"></div>
+        <button class="btn lime" id="copy"><cf-icon name="copy"></cf-icon>Copy prompt for your AI</button>
+        <p class="next" id="next" aria-live="polite">Paste it into your AI agent, attach your clip and send.</p>
       </div>
     </section>
     <section class="skill">
       <div>
-        <h2>Review clips regularly?</h2>
-        <p>Use the reusable skill for a shot chart, tactical notes and a drill. The download includes the full review instructions. For the skill, tell your AI which style you play.</p>
-        <details><summary>How to use the skill <cf-icon name="down"></cf-icon></summary>
-          <p>In a tool that supports Agent Skills, save the file inside a <code>courtflair-review</code> folder in its skills directory. Attach your video or time-stamped frames and ask it to use <code>courtflair-review</code>. Tell it which player to follow.</p>
+        <h2>Teach your AI agent to do this every time</h2>
+        <p>Give your agent the CourtFlair skill once. After that, attach a clip and tell it to “review this with courtflair-review”. The skill holds the full review instructions, so there is nothing to paste. Tell your agent which style you play.</p>
+        <details><summary>How to give the skill to your agent <cf-icon name="down"></cf-icon></summary>
+          <p>If your agent supports Agent Skills, save the file inside a <code>courtflair-review</code> folder in its skills directory. If it does not, upload the file to the chat and tell the agent to follow it. Then attach your video or time-stamped frames and say which player to follow.</p>
         </details>
       </div>
-      <a class="btn dark" href="/lab/courtflair-review/SKILL.md" download="SKILL.md"><cf-icon name="download"></cf-icon>Download SKILL.md</a>
+      <a class="btn dark" href="/lab/courtflair-review/SKILL.md" download="SKILL.md"><cf-icon name="download"></cf-icon>Download the skill for your AI agent</a>
     </section>
-    <p class="fine">Your clips stay off this site. CourtFlair only builds the prompt. Only share footage you have permission to use. <a href="/index">How video scoring works</a></p>
+    <p class="fine">CourtFlair never sees your video. This page only writes the prompt, and your clip goes straight to the AI you choose. Share footage only if you have permission to use it. <a href="/index">How shots are scored</a></p>
   </div>
 </main>
 <footer></footer>

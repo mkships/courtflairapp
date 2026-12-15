@@ -85,7 +85,7 @@ function scoreShot(intent, ctx){
   const k = ctx.sit.kind;
   const s = RULES.shotForSituation[k][intent] ?? 50;
   const note = FUND_NOTES[k + '.' + intent] || FUND_NOTES['*.' + intent] ||
-    (s >= 75 ? 'A sound shot for this ball.' : s >= 50 ? 'Playable, but not the best percentage for this ball.' : 'The wrong tool for this ball.');
+    (s >= 75 ? 'A sound shot for this ball.' : s >= 50 ? 'Playable, but a safer shot was available.' : 'The wrong shot for this ball.');
   return { score: s, note };
 }
 
@@ -106,15 +106,15 @@ function scoreTarget(dec, intent, ctx){
     const centerDeep = d === 'deep' && c === 'C' && ctx.sit.kind !== 'attack';
     s = 0.6*depthS + 0.4*(centerDeep ? Math.max(latS, 85) : latS);
     if (centerDeep) note = 'Deep through the middle takes away their angles.';
-    else if (d === 'mid') note = 'Lands mid-court: a comfortable ball for them to step into.';
-    else if (d === 'short' && depthS < 50) note = 'Short and within their reach: they can attack it.';
-    else if (dx < 5) note = 'Right back to where they are standing.';
+    else if (d === 'mid') note = 'It lands mid-court, where they can step in and hit.';
+    else if (d === 'short' && depthS < 50) note = 'It lands short and within reach, so they can attack it.';
+    else if (dx < 5) note = 'Straight back to where they are standing.';
     else if (dx >= 12) note = `Makes them run about ${Math.round(dx)} ft.`;
     else note = 'Moves them off their spot.';
   }
   if (m < 2 && !ctx.oppAtNet){
     if (ctx.sit.kind !== 'attack') s -= 8;
-    note += ' Sideline target: more pressure, less margin.';
+    note += ' A target near the sideline adds pressure and costs you margin.';
   }
   return { score: clamp(Math.round(s), 0, 100), note };
 }
@@ -125,13 +125,13 @@ function scoreRecovery(dec, intent, ctx){
   if (b === 'nml'){ bs = 20; bn = "You stopped in no-man's land, so deep balls will land at your feet."; }
   else if (b === 'net'){
     if (['approach','volley','drop_volley'].includes(intent) || (intent === 'drop' && k === 'attack')){ bs = 95; bn = 'Closing the net behind the shot.'; }
-    else if (k === 'defend'){ bs = 25; bn = 'Coming in behind a defensive ball invites the pass.'; }
-    else if (intent === 'loop_deep'){ bs = 55; bn = 'Moonball-and-come-in can surprise them, but the high ball gives them time.'; }
-    else if (intent === 'lob'){ bs = 40; bn = 'Following a lob in only works when it is deep and over the backhand.'; }
-    else { bs = 45; bn = 'Rushing the net after that shot leaves you exposed.'; }
+    else if (k === 'defend'){ bs = 25; bn = 'Coming in behind a defensive ball gives them an easy pass.'; }
+    else if (intent === 'loop_deep'){ bs = 55; bn = 'Coming in behind a high loop can surprise them, but the slow ball gives them time to pass.'; }
+    else if (intent === 'lob'){ bs = 40; bn = 'Coming in behind a lob works only when it lands deep over their backhand.'; }
+    else { bs = 45; bn = 'That shot is not strong enough to come in behind.'; }
   } else if (b === 'deep'){
-    if (k === 'attack'){ bs = 55; bn = 'Backing up after an attack ball hands the time back.'; }
-    else { bs = 85; bn = 'Deep court position buys time.'; }
+    if (k === 'attack'){ bs = 55; bn = 'Backing up after an attacking shot gives them time again.'; }
+    else { bs = 85; bn = 'Standing deep gives you more time.'; }
   } else {
     if (k === 'volley'){ bs = 60; bn = 'Backing off the net after a volley gives up your position.'; }
     else { bs = 90; bn = 'Recovered to the baseline.'; }
@@ -153,7 +153,7 @@ function scoreStyle(style, dec, intent, ctx){
   const score = Math.round(is*0.75 + bsc*0.25);
   const AL = aLower(style);
   let note = STYLE_NOTES[style][key] || STYLE_NOTES[style][intent] ||
-    (is >= 75 ? `A shot ${AL} would choose.` : is <= 50 ? `Not how ${AL} builds points.` : `Playable for ${AL}, but not a signature shot.`);
+    (is >= 75 ? `A shot ${AL} would choose.` : is <= 50 ? `${cap(AL)} rarely plays this shot.` : `Playable, but not a shot ${AL} relies on.`);
   if (bsc < 60 && band !== 'nml' && STYLE_NOTES[style]['band.' + band]) note += ' ' + STYLE_NOTES[style]['band.' + band];
   return { score, note };
 }
@@ -258,7 +258,7 @@ function beginPoint(){
   if (S.mode === 'rally'){
     S.serve = null;
     // rally ball: you start in the middle of your baseline and the first ball comes to you
-    S.opp = { x: 18, y: S.oppStyle === 'moon' ? -4.5 : 0.5 };
+    S.opp = { x: 18, y: OPP_DEPTH[S.oppStyle] };
     const land = { x: rand(15, 21), y: rand(70, 75) };
     const inc = computeIncoming(land, 0.45, S.oppStyle === 'moon' ? 'high' : 'normal', S.opp, { x: 18, y: 79.5 });
     S.sit = { ...inc.sit, kind: 'neutral', contact: { x: land.x, y: 79.5 }, stretched: false };
@@ -313,7 +313,7 @@ function resolveMine(dec, intent, ctx, ev){
   if (ctx.oppAtNet && intent === 'pass' && Math.abs(dec.target.x - ctx.opp.x) > 9) win += .3;
   if (ctx.oppAtNet && intent === 'lob' && depthOf(dec.target) === 'deep') win += .2;
   if (Math.random() < win) return { end: 'me', msg: `${INTENT[intent]}. Clean winner.`, to: dec.target };
-  const base = { agg: .09, all: .07, moon: .035 }[ctx.oppStyle];
+  const base = { agg: .09, all: .07, cp: .04, moon: .035 }[ctx.oppStyle];
   const oe = base + p*.3 + (ev.M.score - 65)/100*.2 + Math.max(0, S.rally - 11)*.05;
   if (Math.random() < oe) return { end: 'me', msg: `They miss under pressure from your ${INTENT[intent].toLowerCase()}.`, to: dec.target, oppMiss: true };
   return { end: null, p, to: dec.target };
@@ -324,7 +324,7 @@ function opponentReply(dec, intent, p, ctx, me){
   const os = ctx.oppStyle, oppWasNet = ctx.oppAtNet;
   const from = { x: dec.target.x, y: clamp(dec.target.y - (depthOf(dec.target) === 'deep' ? 3 : 1), -6, 36) };
   if (oppWasNet && intent !== 'lob') from.y = clamp(ctx.opp.y, 22, 33);
-  let q = clamp(Math.random()*.35 + { agg: .35, all: .3, moon: .2 }[os] + (1 - p)*.4, 0, 1);
+  let q = clamp(Math.random()*.35 + { agg: .35, all: .3, cp: .3, moon: .2 }[os] + (1 - p)*.4, 0, 1);
   const meNet = me.y <= 52, nml = me.y > 52 && me.y <= 71;
   let land, height = 'normal', desc, oppWin = 0, winMsg, volley = false;
 
@@ -335,7 +335,7 @@ function opponentReply(dec, intent, p, ctx, me){
     oppWin = clamp((Math.abs(land.x - me.x) - 7)/10, 0, .7)*q + (intent === 'into_net_player' ? .25 : 0);
     winMsg = 'They volley into the open court.'; desc = 'They volley it back.'; volley = true;
   } else if (meNet){
-    const lobChance = { agg: .2, all: .35, moon: .65 }[os];
+    const lobChance = { agg: .2, all: .35, cp: .4, moon: .65 }[os];
     if (Math.random() < lobChance){
       land = { x: rand(10, 26), y: rand(71, 77) }; height = 'lob';
       oppWin = q*.35 + (me.y < 47 ? .1 : 0);
@@ -343,16 +343,17 @@ function opponentReply(dec, intent, p, ctx, me){
     } else {
       const side = me.x < 18 ? 1 : -1;
       land = { x: 18 + side*rand(7, 12.5), y: rand(58, 72) };
-      oppWin = clamp((Math.abs(land.x - me.x) - 8)/10, 0, .8)*q + .05;
+      oppWin = clamp((Math.abs(land.x - me.x) - 8)/10, 0, .8)*q + (os === 'cp' ? .12 : .05);
       winMsg = 'Passing shot down the open side.'; desc = 'They try to pass you.';
     }
   } else {
     const open = me.x < 18 ? rand(22, 30) : rand(6, 14);
-    const aimOpen = { agg: .7, all: .6, moon: .35 }[os];
+    const aimOpen = { agg: .7, all: .6, cp: .6, moon: .35 }[os];
     const x = Math.random() < aimOpen ? open : rand(10, 26);
     let y;
     if (os === 'moon'){ y = rand(69, 77); height = 'high'; desc = 'They loop it back high and deep.'; }
     else if (os === 'agg'){ y = rand(64, 76); desc = 'They drive it back with pace.'; }
+    else if (os === 'cp'){ y = rand(66, 76); desc = 'They send it back deep.'; }
     else { y = Math.random() < .25 ? rand(52, 60) : rand(62, 75); desc = y < 61 ? 'They slice it short and low.' : 'They play it back with shape.'; }
     if (q < .35){ y = rand(56, 63); desc = 'Their reply lands short.'; }
     land = { x, y };
@@ -365,10 +366,10 @@ function opponentReply(dec, intent, p, ctx, me){
   // their recovery
   let next;
   const comeIn = os === 'all' && !meNet && (p < .4 || dec.target.y > 15) && Math.random() < .7;
-  if (comeIn || (oppWasNet && intent !== 'lob' && os !== 'moon')){
+  if (comeIn || (oppWasNet && intent !== 'lob' && os !== 'moon' && os !== 'cp')){
     const ny = rand(27, 31); next = { x: idealX(land, ny, false), y: ny }; desc += ' They follow it to the net.';
   } else {
-    const ny = os === 'moon' ? -4.5 : .5; next = { x: idealX(land, ny, false), y: ny };
+    const ny = OPP_DEPTH[os]; next = { x: idealX(land, ny, false), y: ny };
   }
   return { from, land, q, height, volley, desc, next };
 }
@@ -385,6 +386,8 @@ const MY_BOXES = {
   ad:    [ { place:'wide', aim:6.4 }, { place:'body', aim:11.2 }, { place:'T', aim:16.2 } ]
 };
 const PLACE_NAME = { wide:'out wide', body:'into the body', T:'down the T' };
+// Where each opponent style waits for the ball: on the baseline, or feet behind it.
+const OPP_DEPTH = { agg: .5, all: .5, cp: -1.5, moon: -4.5 };
 const aLower = k => (/^[aeiou]/i.test(STYLES[k].lower) ? 'an ' : 'a ') + STYLES[k].lower;
 const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 const isBH = (side, place) => (side === 'deuce' && place === 'T') || (side === 'ad' && place === 'wide');
@@ -397,9 +400,9 @@ function serverPos(who, side){
 }
 function returnerPos(who, side, style){
   if (who === 'me') return { x: side === 'deuce' ? 27.5 : 8.5, y: 80.5 };
-  return { x: side === 'deuce' ? 8.5 : 27.5, y: { moon: -5, agg: -.5, all: -1.5 }[style] };
+  return { x: side === 'deuce' ? 8.5 : 27.5, y: { moon: -5, cp: -2, agg: -.5, all: -1.5 }[style] };
 }
-// The serve keeps travelling on its line after the bounce; slice out wide curls further away
+// The serve keeps traveling on its line after the bounce; slice out wide curls further away
 function serveReturnContact(from, land, retY, type, place){
   const t = (retY - from.y)/(land.y - from.y);
   let x = from.x + (land.x - from.x)*t;
@@ -433,17 +436,17 @@ function evaluateServe(dec, ctx, style){
   let ts = RULES.servePlace[pl];
   let tn = pl === 'body' ? 'Into the body jams the returner and takes away their angles.'
     : pl === 'wide' ? 'Out wide pulls them off the court and opens space for your next shot.'
-    : 'Down the T: over the lowest part of the net, and it takes away their angles.';
+    : 'Down the T crosses the lowest part of the net and takes away their angles.';
   if (bh){ ts += 8; tn = `${cap(PLACE_NAME[pl])} to their backhand, usually the weaker return.`; }
   if (t === 'slice' && pl === 'wide' && side === 'deuce'){ ts += 8; tn = 'Slice out wide on the deuce side swings away and drags them off the court.'; }
-  if (t === 'kick' && bh){ ts += 4; tn = 'A kick jumping up to the backhand: the classic high-percentage pattern.'; }
+  if (t === 'kick' && bh){ ts += 4; tn = 'A kick to the backhand bounces high, clears the net with room and draws a weak return.'; }
   if (t === 'flat' && pl === 'T') ts += 5;
   const target = { score: Math.min(100, ts), note: tn };
 
   const band = bandOf(dec.rec.y);
   let bs, bn;
   if (band === 'nml'){ bs = 20; bn = "You stopped in no-man's land after serving, so the return will land at your feet."; }
-  else if (band === 'net'){ bs = no === 1 ? 75 : t === 'kick' ? 60 : 40; bn = no === 1 ? 'Serve-and-volley behind a first serve takes time away.' : 'Serve-and-volley behind a second serve invites an attacking return.'; }
+  else if (band === 'net'){ bs = no === 1 ? 75 : t === 'kick' ? 60 : 40; bn = no === 1 ? 'Serve-and-volley behind a first serve takes time away.' : 'Serve-and-volley behind a second serve gives them a return to attack.'; }
   else if (band === 'deep'){ bs = 75; bn = 'Backing up after the serve gives up the next ball.'; }
   else { bs = 90; bn = 'Recovered to the baseline, ready for the serve +1.'; }
   const retC = returnFrom(dec, ctx);
@@ -484,14 +487,15 @@ function servePressure(type, place, no, bh, returnerStyle){
   if (bh) p += .05;
   if (returnerStyle === 'moon' && place === 'wide') p += .06;
   if (returnerStyle === 'agg' && place === 'body') p += .05;
+  if (returnerStyle === 'cp' && type === 'flat') p -= .06;
   return clamp(p, 0, 1);
 }
 const faultP = (type, place, no) => RULES.serveFault[no][type] + (place === 'body' ? -.02 : .04);
 const aceP = (p, type) => (p > .6 ? (p - .55)*.9 : .02) * (type === 'kick' ? .5 : 1);
 function oppServeChoice(no){
   const w = no === 1
-    ? { agg: { flat: .6, slice: .3, kick: .1 }, all: { flat: .3, slice: .45, kick: .25 }, moon: { flat: .15, slice: .3, kick: .55 } }[S.oppStyle]
-    : { agg: { flat: .1, slice: .3, kick: .6 }, all: { slice: .4, kick: .6 }, moon: { slice: .15, kick: .85 } }[S.oppStyle];
+    ? { agg: { flat: .6, slice: .3, kick: .1 }, all: { flat: .3, slice: .45, kick: .25 }, cp: { flat: .25, slice: .45, kick: .3 }, moon: { flat: .15, slice: .3, kick: .55 } }[S.oppStyle]
+    : { agg: { flat: .1, slice: .3, kick: .6 }, all: { slice: .4, kick: .6 }, cp: { slice: .3, kick: .7 }, moon: { slice: .15, kick: .85 } }[S.oppStyle];
   let r = Math.random(), type = 'kick';
   for (const [k, v] of Object.entries(w)){ if ((r -= v) <= 0){ type = k; break; } }
   return { type, place: pick(['wide', 'body', 'T']) };
@@ -595,7 +599,7 @@ async function runOppServe(){
     const contact = serveReturnContact(from, land, S.me.y, c.type, c.place);
     const ace = Math.random() < aceP(p, c.type);
     const me0 = { ...S.me }, opp0 = { ...S.opp };
-    const oppY = S.oppStyle === 'moon' ? -4.5 : .5;
+    const oppY = OPP_DEPTH[S.oppStyle];
     const oppNext = { x: idealX(contact, oppY, false), y: oppY };
     S.moving = { me: true, opp: false };
     await tween(540, t => { S.ball = arcPt(from, land, serveApex(c.type), t, 0); S.me = lerpPt(me0, contact, ease(t)*.55); drawDynamic(); });
@@ -746,7 +750,7 @@ function startMatch(){
   Sound.init();
   S.matchStarted = true; S.setupOpen = false; S.reportOpen = false;
   S.style = $('#stylePick :checked').value;
-  S.oppChoice = $('#oppPick :checked').value;
+  S.oppChoice = $('input[name=opp]:checked').value;
   S.mode = $('#modePick :checked').value;
   S.oppStyle = S.oppChoice === 'random' ? pick(Object.keys(STYLES)) : S.oppChoice;
   S.score = { me: 0, opp: 0 }; S.point = 1; S.decisions = []; S.last = null;
@@ -1042,12 +1046,12 @@ function renderControls(){
   $('#shots').innerHTML = Object.keys(subs).map(t =>
     `<button type="button" class="shot" data-type="${t}" aria-pressed="${S.sel.type === t}" ${playing ? '' : 'disabled'}><b>${typeLabel(t, kind)}</b><small>${subs[t]}</small></button>`).join('');
   const st = [['Aim', kind === 'serve' ? 'wide, body or T' : 'tap a zone', S.sel.target], [kind === 'serve' ? 'Serve' : 'Shot', 'pick below', S.sel.type], ['Recover', 'tap your side', S.sel.rec]];
-  $('#steps').innerHTML = st.map(([n, h, v], i) => `<span class="step ${v ? 'done' : ''}"><i>${v ? '✓' : i + 1}</i>${n}${v ? '' : ` <span class="muted">${h}</span>`}</span>`).join('');
+  $('#steps').innerHTML = st.map(([n, h, v], i) => `<span class="step ${v ? 'done' : ''}"><i>${v ? '<cf-icon name="check"></cf-icon>' : i + 1}</i>${n}${v ? '' : ` <span class="muted">${h}</span>`}</span>`).join('');
   const go = $('#go');
   go.classList.remove('alt');
-  if (S.phase === 'setup'){ go.textContent = 'Set up match'; go.disabled = false; go.classList.add('alt'); }
+  if (S.phase === 'setup'){ go.textContent = 'Set up tiebreak'; go.disabled = false; go.classList.add('alt'); }
   else if (S.phase === 'between'){ go.textContent = 'Next point'; go.disabled = false; go.classList.add('alt'); }
-  else if (S.phase === 'over'){ go.textContent = 'View my playing style'; go.disabled = false; go.classList.add('alt'); }
+  else if (S.phase === 'over'){ go.textContent = 'See my playing style'; go.disabled = false; go.classList.add('alt'); }
   else if (S.dockCollapsed && playing && !(S.sel.target && S.sel.type && S.sel.rec)){ go.textContent = 'Show controls'; go.disabled = false; go.classList.add('alt'); }
   else { go.textContent = S.busy ? (kind === 'receive' ? 'They are serving…' : 'Ball in play…') : kind === 'serve' ? 'Serve' : 'Play shot'; go.disabled = !(playing && S.sel.target && S.sel.type && S.sel.rec); }
 }
@@ -1079,12 +1083,12 @@ function renderCoach(){
   $('#setupModal').hidden = !S.setupOpen;
   $('#settingsBtn').disabled = S.busy;
   $('#resume').hidden = !(S.matchStarted && ph !== 'over');
-  $('#startLabel').innerHTML = S.matchStarted ? '<span class="lg">Start new match</span><span class="sh">New match</span>' : 'Start tiebreak';
+  $('#startLabel').innerHTML = S.matchStarted ? '<span class="lg">Start new tiebreak</span><span class="sh">New tiebreak</span>' : 'Start tiebreak';
   $('#reportModal').hidden = !(S.reportOpen && ph === 'over');
   if (S.reportOpen && ph === 'over') renderReport();
 
   if (S.last) renderFeedback(S.last);
-  else $('#feedback').innerHTML = '<h3>Last decision</h3><p class="muted">Choose a target, a shot and a recovery position. See how your plan fits the situation and your opponent.</p>';
+  else $('#feedback').innerHTML = '<h3>Last decision</h3><p class="muted">After each shot, your target, shot type and recovery position are scored here.</p>';
 
   if (S.decisions.length && S.guideOpen && !S.guidePref && !S.guideAuto){ S.guideAuto = true; setGuide(false, false); }
   renderPointCard();
@@ -1112,7 +1116,7 @@ function renderPointCard(){
   }
   $('#pointCard').innerHTML = `<div class="pc-head"><h3>${started ? `Point ${S.point}` : 'This point'}</h3>${tag}</div>${started && who ? `<p class="sub">${who}</p>` : ''}${res}
     ${list.length ? `<ol class="plist">${list.map(d => `<li><span class="chip ${tone(d.ev.total)}">${d.ev.total}</span><span>${esc(d.desc)}</span></li>`).join('')}</ol>`
-      : `<p class="muted">${started ? 'No decisions yet this point.' : 'Your shots in the current point are listed here with their scores.'}</p>`}
+      : `<p class="muted">${started ? 'No decisions yet this point.' : 'Each shot you play in this point is listed here with its score.'}</p>`}
     ${started ? `<p class="note" style="margin-top:14px">Score ${S.score.me}–${S.score.opp}. First to 7, win by 2.</p>` : ''}`;
   const log = $('#pointCard .plist');
   if (log){
@@ -1129,20 +1133,20 @@ function renderDock(){
   let html, mood = null;
   const moment = (head, main, small) => `<div class="moment-box"><strong class="mh">${head}</strong>${main ? `<p class="mm">${main}</p>` : ''}${small ? `<p class="ms">${small}</p>` : ''}</div>`;
   const { me, opp } = S.score;
-  if (ph === 'setup') html = moment('Ready to play', 'Pick your opponent and how points start.');
+  if (ph === 'setup') html = moment('Set up your tiebreak', 'Choose your style, your opponent and how points start.');
   else if (ph === 'between'){
     const w = S.pointMsg.who === 'me'; mood = w ? 'win' : 'lose';
     const state = me === opp ? `Level at ${me}–${opp}.` : me > opp ? `You lead ${me}–${opp}.` : `You trail ${me}–${opp}.`;
-    html = moment(w ? 'Your point!' : 'Their point', esc(S.pointMsg.msg), `${state} First to 7, win by 2.`);
+    html = moment(w ? 'Your point' : 'Their point', esc(S.pointMsg.msg), `${state} First to 7, win by 2.`);
   }
   else if (ph === 'over'){
     const w = me > opp; mood = w ? 'win' : 'lose';
-    html = moment(w ? 'Match won!' : 'Match lost', `${me}–${opp} against ${aLower(S.oppStyle)}.`, 'Review your decisions in the match report.');
+    html = moment(w ? 'Tiebreak won' : 'Tiebreak lost', `${me}–${opp} against ${aLower(S.oppStyle)}.`, 'The report shows your playing style and every decision you made.');
   }
   else {
     const label = k === 'serve' ? `${S.serve.no === 1 ? 'First' : 'Second'} serve` : k === 'receive' ? 'Their serve'
       : S.sit.isReturn ? { attack: 'Return: attack', neutral: 'Return', defend: 'Return: defend' }[k] : { attack: 'Attack ball', neutral: 'Neutral', defend: 'Defend', volley: 'At the net' }[k];
-    const lead = S.replyDesc ? `<span class="sit-reply">${esc(S.replyDesc)}</span><span class="sit-arrow" aria-hidden="true">→</span>` : '';
+    const lead = S.replyDesc ? `<span class="sit-reply">${esc(S.replyDesc)}</span><cf-icon class="sit-arrow" name="arrow"></cf-icon>` : '';
     const st = sitText(), [, head, rest] = st.match(/^(.+?\.)(?:\s+(.*))?$/) || [, st];
     html = `<span class="pill ${k === 'receive' ? 'serve' : k}">${label}</span><p>${lead}<b class="sit-head">${esc(head)}</b>${rest ? ` <span class="sit-rest">${esc(rest)}</span>` : ''}</p>`;
   }
@@ -1158,14 +1162,11 @@ function rowHTML(label, weight, score, note, extra = ''){
     <div class="bar"><i class="${tone(score)}" style="width:${score}%"></i></div><p>${esc(note)}</p>${extra}</div>`;
 }
 
-const ico = d => `<svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ci = name => `<cf-icon class="bi" name="${name}"></cf-icon>`;
 const ICONS = {
-  g: ico('<circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/>'),
-  m: ico('<path d="M12 3 2.5 20h19Z"/><path d="M12 10v4.5M12 17.5v.01"/>'),
-  b: ico('<circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.01"/>'),
-  tip: ico('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/>'),
+  g: ci('good'), m: ci('warn'), b: ci('bad'), tip: ci('tip'),
+  // The recovery marker as it appears on court, not a UI icon.
   ring: '<svg class="bi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2F5E8E"/><circle cx="12" cy="12" r="6" fill="none" stroke="#fff" stroke-width="2"/></svg>'
-
 };
 function renderFeedback(r){
   const ev = r.ev;
@@ -1206,24 +1207,24 @@ function renderMeter(node){
       <div class="mcol"><span>${STYLES[key].name}</span><div class="bar"><i class="${tone(mean)}" style="width:${mean}%"></i></div></div>
       <span class="val">${Math.round(mean)}</span></div>`).join('')}
     <p class="verdict">${verdict}</p>
-    <p class="note">Each fit is rated independently out of 100.</p>`;
+    <p class="note">Each style is scored separately, so the numbers do not add up to 100.</p>`;
 }
 
 function dnaReport(decisions){
   const result = profile(decisions);
-  if (!result || decisions.length < 3) return '<p>Too few decisions to suggest a style. Try starting points in rally mode.</p>';
+  if (!result || decisions.length < 3) return '<p>There are too few decisions to suggest a style. Start points with a rally to play more shots per point.</p>';
   const {fits,top,example,focus,strength} = result;
   const heading = fits.length === 1 ? STYLES[top].name : 'Mixed style';
-  const explanation = fits.length === 1 ? STYLES[top].short : new Intl.ListFormat('en').format(fits.map(k => STYLES[k].name)) + ' finished within two points. Try each in another tiebreak.';
+  const explanation = fits.length === 1 ? STYLES[top].short : new Intl.ListFormat('en').format(fits.map(k => STYLES[k].name)) + ' finished within two points of each other. Play another tiebreak as each one to separate them.';
   return `<section class="dna-report">
     <p class="note">Your playing style · ${decisions.length} decisions in this tiebreak</p>
     <h2>${heading}</h2><p>${explanation}</p>
     <p><b>Point ${example.point}</b> · ${esc(cap(example.desc))}. Fit with ${STYLES[top].name} · ${example.ev.styleAll[top].score}/100.</p>
     <p><b>Tactical feedback</b> · ${strength.score===focus.score ? 'Your four tactical areas finished level.' : strength.name + ' led at ' + strength.score + '/100.'} Next focus · ${focus.name.toLowerCase()} (${focus.score}/100).</p>
     <p>${focus.drill}</p>
-    ${fits.map(k => `<button class="tbtn train" data-train="${k}">Practise ${STYLES[k].name} →</button>`).join('')}
-    <p><a class="review-style" href="/lab?style=${top}">Review footage as ${aLower(top)} →</a></p>
-    <p class="note">This profile reflects your choices in the simulation. A different opponent may bring out another style.</p>
+    ${fits.map(k => `<button class="tbtn train" data-train="${k}">Play again as ${STYLES[k].name}<cf-icon name="arrow"></cf-icon></button>`).join('')}
+    <p><a class="review-style" href="/lab?style=${top}">Review your own footage as ${aLower(top)}<cf-icon name="arrow"></cf-icon></a></p>
+    <p class="note">This profile is based on your choices in this tiebreak. A different opponent may bring out a different style.</p>
   </section>`;
 }
 
@@ -1245,7 +1246,7 @@ function renderReport(){
   const mist = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const meter = document.createElement('div'); meter.className = 'meter'; renderMeter(meter);
   $('#report').innerHTML = `
-    <button class="mclose" type="button" id="closeReport" aria-label="Close report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="mclose" type="button" id="closeReport" aria-label="Close report"><cf-icon name="close"></cf-icon></button>
     <span class="pill ${won ? 'win' : 'lose'}">${won ? 'Tiebreak won' : 'Tiebreak lost'}</span>
     <h2>${S.score.me}–${S.score.opp} against ${aLower(S.oppStyle)}</h2>
     <p class="muted">You chose to play as ${aLower(S.style)}.</p>
@@ -1253,9 +1254,9 @@ function renderReport(){
     <div class="cats">${cats.map(([n, v]) => `<div class="cat"><span>${n}</span><strong class="${tone(v)}">${v}%</strong></div>`).join('')}</div>
     ${meter.outerHTML}
     <h3 style="margin-top:18px">Decisions to review</h3>
-    ${mist.length ? `<ul class="mist">${mist.map(([k, n]) => `<li>${esc(k)} <span class="muted">×${n}</span></li>`).join('')}</ul>` : '<p class="muted" style="margin-bottom:16px">Every part of your decisions scored at least 50.</p>'}
+    ${mist.length ? `<ul class="mist">${mist.map(([k, n]) => `<li>${esc(k)} <span class="muted">${n === 1 ? 'once' : n + ' times'}</span></li>`).join('')}</ul>` : '<p class="muted" style="margin-bottom:16px">No part of any decision scored below 50.</p>'}
     <h3>All decisions</h3>
-    <div class="tbl"><table><thead><tr><th>Pt</th><th>Ball</th><th>Your choice</th><th>Score</th><th>Suggested alternative</th></tr></thead><tbody>
+    <div class="tbl"><table><thead><tr><th>Point</th><th>Ball</th><th>Your choice</th><th>Score</th><th>Suggested alternative</th></tr></thead><tbody>
       ${D.map(d => `<tr><td class="n">${d.point}</td><td>${d.kind === 'serve' ? (d.serveNo === 1 ? '1st serve' : '2nd serve') : d.isReturn ? 'Return' : { attack: 'Attack', neutral: 'Neutral', defend: 'Defend', volley: 'Net' }[d.kind]}</td><td>${esc(d.desc)}</td><td class="n ${tone(d.ev.total)}">${d.ev.total}%</td><td>${d.best.total <= d.ev.total + 3 ? '<span class="muted">Your choice</span>' : esc(d.best.desc) + ` <span class="muted">(${d.best.total}%)</span>`}</td></tr>`).join('')}
     </tbody></table></div>
     <div class="btns"><button class="go ghost" type="button" id="change">Change settings</button><button class="go" type="button" id="again">Play again</button></div>`;
@@ -1268,8 +1269,9 @@ function buildSetup(){
   try { const s = localStorage.getItem('courtFlair.style'); if (s && STYLES[s]) S.style = s; } catch (e) {}
   $('#stylePick').innerHTML = Object.entries(STYLES).map(([k, v]) =>
     `<div><input type="radio" name="style" id="style-${k}" value="${k}" ${k === S.style ? 'checked' : ''}><label for="style-${k}">${styleIcon(k)}<span><b>${v.name}</b><span><span class="lg">${v.blurb}</span><span class="sh">${v.short}</span></span></span></label></div>`).join('');
-  $('#oppPick').innerHTML = [['random', 'Random'], ...Object.entries(STYLES).map(([k, v]) => [k, v.name])].map(([k, n]) =>
-    `<span><input type="radio" name="opp" id="opp-${k}" value="${k}" ${k === S.oppChoice ? 'checked' : ''}><label for="opp-${k}">${STYLES[k] ? styleIcon(k, 'sm') : '<span class="sicon sm s-rand"><i data-lucide="shuffle"></i></span>'}${n}</label></span>`).join('');
+  $('#oppRand').innerHTML = `<input type="radio" name="opp" id="opp-random" value="random" ${S.oppChoice === 'random' ? 'checked' : ''}><label for="opp-random"><cf-icon name="shuffle"></cf-icon>Random</label>`;
+  $('#oppPick').innerHTML = Object.entries(STYLES).map(([k, v]) =>
+    `<span><input type="radio" name="opp" id="opp-${k}" value="${k}" ${k === S.oppChoice ? 'checked' : ''}><label for="opp-${k}">${styleIcon(k, 'sm')}${v.name}</label></span>`).join('');
 }
 
 const svg = $('#court');
@@ -1376,7 +1378,6 @@ if (window.ResizeObserver){
 buildCourt();
 buildStands();
 buildSetup();
-try { window.lucide && lucide.createIcons(); } catch (e) {}
 try { if (localStorage.getItem('courtFlair.sound') === '0'){ Sound.on = false; $('#soundBtn').setAttribute('aria-pressed', 'false'); $('#soundLabel').textContent = 'Sound off'; } } catch (e) {}
 S.setupOpen = true;
 try { const g = localStorage.getItem('courtFlair.guide'); S.guidePref = !!g; setGuide(g !== 'closed', false); } catch (e) { setGuide(true, false); }
