@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Classics · CourtFlair</title>
-  <meta name="description" content="Pro tennis rallies broken down shot by shot, with a landing spot and a rating for each one.">
+  <meta name="description" content="Explore Federer versus Nadal in Melbourne and Alcaraz versus Sinner in Paris, with shot ratings and tactical analysis.">
   <meta name="theme-color" content="#0e3528">
   <meta property="og:title" content="Classics · CourtFlair">
-  <meta property="og:description" content="Pro tennis rallies broken down shot by shot, with a landing spot and a rating for each one.">
+  <meta property="og:description" content="Explore Federer versus Nadal in Melbourne and Alcaraz versus Sinner in Paris, with shot ratings and tactical analysis.">
   <meta property="og:image" content="https://courtflair.vercel.app/court.svg">
   <meta property="og:url" content="https://courtflair.vercel.app/classics">
   <meta name="twitter:card" content="summary_large_image">
@@ -16,7 +16,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/assets/inter-latin-wght.woff2" crossorigin>
   <link rel="stylesheet" href="/css/chrome.css">
   <link rel="stylesheet" href="/css/site.css">
-  <script type="module" src="/js/site.js"></script>
+  <script type="module" src="/js/classics.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -25,11 +25,43 @@
 <main id="main">
 
   <section class="intro wrap">
-    <p class="label">Rally library</p>
     <h1>Classics</h1>
-    <p>Pro rallies broken down shot by shot, with a landing spot and a rating for each one. There is one rally so far.</p>
+    <p>Watch Federer open up the line in Melbourne or follow Alcaraz’s escape on clay in Paris.</p>
   </section>
-  <section class="wrap feature" aria-label="Rally library"></section>
+  <section class="wrap feature" aria-label="Federer vs Nadal"></section>
+  <section class="wrap point-example" id="paris-2025" aria-labelledby="point-title">
+    <p class="label">Tactical sequence</p>
+    <h2 id="point-title">Alcaraz <i>vs</i> Sinner</h2>
+    <p class="meta">Roland Garros 2025 <span>Final</span> <span>Fourth set</span></p>
+    <p>Serving at 3–5, 0–40, Carlos Alcaraz faced the first of three championship points for Jannik Sinner. Follow the final four shots to see how Alcaraz used depth to recover and a short angle to attack.</p>
+    <div class="point-run" id="sequence" role="group" aria-label="Choose a shot to see its rating"></div>
+    <div class="point-read" aria-live="polite">
+      <figure class="clay-map">
+        <svg viewBox="0 0 640 300" role="img" aria-label="Illustrative shot placement with Alcaraz on the left and Sinner on the right">
+          <rect width="640" height="300" fill="#9b4c31"/>
+          <rect x="80" y="40" width="480" height="220" fill="#c56a44"/>
+          <g stroke="#fff5dd" stroke-width="3" fill="none">
+            <path d="M80 40H560V260H80Z M80 67H560 M80 233H560 M191 67V233 M449 67V233 M191 150H449"/>
+            <path d="M320 26V274" stroke="#562a20" stroke-width="10"/>
+            <path d="M320 26V274"/>
+          </g>
+          <g stroke="#d9f24b">
+            <line id="clay-direction" stroke-width="5"/>
+            <circle id="clay-origin" r="9" fill="#fff" stroke="#0a2b20" stroke-width="3"/>
+            <g id="clay-bounce" stroke-width="4">
+              <circle r="19" fill="none"/>
+              <circle r="8" fill="#d9f24b"/>
+            </g>
+          </g>
+        </svg>
+        <figcaption>Illustrative placement</figcaption>
+      </figure>
+      <div><h3 id="shot-title"></h3><p id="observed"></p><p id="inferred"></p></div>
+      <dl id="components"></dl>
+    </div>
+    <p class="fine">Both players are rated neutrally. Control is a tactical interpretation and carries no extra weight.</p>
+    <a class="textlink" href="/index#method">How shot ratings work <cf-icon name="arrow"></cf-icon></a>
+  </section>
 </main>
 <footer></footer>
 </body>

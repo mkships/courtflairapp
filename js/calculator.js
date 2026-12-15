@@ -1,6 +1,6 @@
 import './site.js';
-import {indexScore, videoWeights, metrics} from './scoring.js';
-import {examples, assess, addProfiles, sequence} from './review.js';
+import {indexScore, videoWeights} from './scoring.js';
+import {examples, assess, addProfiles} from './review.js';
 
 const $ = selector => document.querySelector(selector);
 const select = $('#example');
@@ -34,7 +34,7 @@ function load(keepExecution=false) {
     $('#comparison').textContent = changed ? 'Custom ratings · Original estimate '+indexScore(initial)+'/100'
       : style.value === 'neutral' ? 'Neutral estimate'
       : neutral === initial[1] ? 'Selection stays at '+neutral+' · No style change'
-      : 'Selection '+neutral+' → '+initial[1]+'  ·  Index '+indexScore(example.ratings)+' → '+score;
+      : 'Selection '+neutral+' → '+initial[1]+'  ·  Rating '+indexScore(example.ratings)+' → '+score;
     $('#reason').textContent = changed ? 'You changed '+names.filter((_,i) => ratings[i] !== initial[i]).map(n => n.toLowerCase()).join(' and ')+'. Each component contributes its weighted share.' : example.reason;
     $('#advice').textContent = changed ? 'Reset the sliders to see the tactical explanation for this shot.' : advice;
   }
@@ -44,22 +44,3 @@ function load(keepExecution=false) {
 style.onchange = () => load(true);
 select.onchange = $('#reset').onclick = () => load();
 load();
-
-const steps = sequence.map(({shot, player, control, ratings}, i) => {
-  const button = document.createElement('button');
-  button.innerHTML = `<small>Shot 0${shot}</small><b>${player} <span>${indexScore(ratings)}</span></b><small>Control · ${control}</small>`;
-  button.onclick = () => showStep(i);
-  $('#sequence').append(button);
-  return button;
-});
-function showStep(i) {
-  const {shot, title, seen, read, ratings} = sequence[i];
-  steps.forEach((b,j) => b.setAttribute('aria-pressed', i === j));
-  $('#shot-title').textContent = 'Shot '+shot+' · '+title;
-  $('#observed').textContent = seen;
-  $('#inferred').textContent = 'Tactical read · '+read;
-  $('#components').innerHTML = metrics.map((name,j) =>
-    `<dt>${name} · ${videoWeights[j]}%</dt><dd>${ratings[j]}</dd>`).join('')+
-    `<dt>Estimated Index</dt><dd>${indexScore(ratings)}/100</dd>`;
-}
-showStep(2);

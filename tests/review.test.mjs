@@ -31,6 +31,6 @@ test('review handles independent profiles and optional ratings and replay', () =
   assert.match(prompt,/Far — No fixed style/);
   assert.match(prompt,/40%.*35%.*25%/);
   assert.match(prompt,/dashed alternative/);
-  assert.doesNotMatch(reviewPrompt({...options,scores:false}),/Index|35%/);
+  assert.doesNotMatch(reviewPrompt({...options,scores:false}),/estimated shot rating|35%/);
   assert.doesNotMatch(reviewPrompt({...options,overlay:false}),/MP4/);
 });

@@ -8,6 +8,7 @@ const $ = selector => document.querySelector(selector);
 const video = $('video');
 const draw = mountReplay(video);
 const timeline = $('.timeline');
+const shareLabel = $('#share-label');
 let current;
 for (const shot of shots) {
   const marker = document.createElement('button');
@@ -33,6 +34,8 @@ function show(shot) {
   $('#player').textContent = shot.player + ' · ' + shot.direction;
   $('#stroke').textContent = shot.stroke;
   $('#note').textContent = shot.note;
+  shareLabel.textContent = 'Copy link to shot ' + shot.id;
+  $('#share-hint').textContent = video.hidden ? 'Opens the shot diagram and analysis.' : 'Opens the replay at the bounce.';
   $('#rating').textContent = shot.score;
   $('#bars').innerHTML = metrics.map((metric,i) =>
     `<div class="metric">${metric}<progress max="100" value="${shot.ratings[i]}" aria-label="${metric}"></progress><strong>${shot.ratings[i]}</strong></div>`
@@ -68,13 +71,16 @@ if (video.requestVideoFrameCallback) {
 }
 function jump() {
   const id = Number(location.hash.match(/^#shot-(\d+)$/)?.[1]);
-  if (shots[id-1]) select(shots[id-1]);
+  if (shots[id-1]) {
+    select(shots[id-1]);
+    $('.viewer').scrollIntoView({block:'start'});
+  }
 }
 show(shots[0]);
 window.addEventListener('hashchange', jump);
 if (video.hidden || video.readyState) jump();
 else video.addEventListener('loadedmetadata', jump, {once:true});
-if (!video.hidden && new URLSearchParams(location.search).has('watch')) {
+if (!video.hidden && !location.hash && new URLSearchParams(location.search).has('watch')) {
   video.muted = true;
   video.play().catch(() => {}); // Native controls remain available if autoplay is off.
 }

@@ -72,7 +72,7 @@ export function assess(example, style = 'neutral') {
 // Final four live contacts, neutral for both players. Tactical reads carry no weight.
 export const sequence = [
   {shot:5, player:'Alcaraz', control:'Balanced', ratings:[96,95,93], title:'Reset with depth',
-    seen:'Alcaraz chases a backhand down the line and hits a forehand near the far baseline. He gets back toward centre.',
+    seen:'Sinner’s backhand sends Alcaraz running. His forehand lands near the far baseline. He gets back toward centre.',
     read:'The depth buys recovery time. Going through the middle could also limit Sinner’s angles, but it would move him less.'},
   {shot:6, player:'Sinner', control:'Balanced', ratings:[76,81,81], title:'A shorter reply',
     seen:'Sinner hits from behind the baseline. His crosscourt forehand lands just beyond the service line.',
@@ -98,9 +98,9 @@ export function reviewPrompt({player, plans, focus, question, scores, overlay}) 
     ...styles,
     'Start neutral for everyone. Use only stated plans. Change selection alone when sound choices set up different next balls. Explain every change. No style bonus for a forced shot or bad gamble.',
     focus, question,
-    scores ? 'Estimate placement (40%), selection (35%) and trajectory (25%) out of 100. Show neutral and adjusted selection when different. Use adjusted selection once. Show all components and the estimated CourtFlair Index, rounded once with ties to even. Leave uncertain components and incomplete totals blank.'
+    scores ? 'Estimate placement (40%), selection (35%) and trajectory (25%) out of 100. Show neutral and adjusted selection when different. Use adjusted selection once. Show all components and the estimated shot rating, rounded once with ties to even. Leave uncertain components and incomplete totals blank.'
       : 'Keep the review qualitative. Omit numerical ratings.',
-    overlay && 'If you can edit video, preserve the source and export a separate MP4 with audio in sync. Use a short ball trail, verified bounces, shot number, stroke, tactical state and control'+(scores ? ' plus estimated Index' : '')+'. Stop tracking through uncertainty. Pause at key choices, draw a dashed alternative and label it hypothetical. End with the control sequence and lesson. Otherwise give a timestamped edit list.',
+    overlay && 'If you can edit video, preserve the source and export a separate MP4 with audio in sync. Use a short ball trail, verified bounces, shot number, stroke, tactical state and control'+(scores ? ' plus the estimated shot rating' : '')+'. Stop tracking through uncertainty. Pause at key choices, draw a dashed alternative and label it hypothetical. End with the control sequence and lesson. Otherwise give a timestamped edit list.',
     'Compare one realistic alternative and its tradeoff. Finish with one practice drill and a measurable target.'
   ].filter(Boolean).join('\n\n');
 }

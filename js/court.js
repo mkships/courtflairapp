@@ -58,7 +58,8 @@ export function mountReplay(video) {
     video.hidden = false;
     diagram.hidden = true;
     video.onerror = useDiagram;
-    video.poster = '/media/analysis.webp';
+    // The analysis poster shows a later rating. Start the shot viewer on the actual first frame.
+    if (!video.closest('.viewer')) video.poster = '/media/analysis.webp';
     video.src = '/media/rally.mp4';
   } else useDiagram();
   return show;

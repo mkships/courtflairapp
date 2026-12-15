@@ -130,6 +130,8 @@ video{background:#061827;border-radius:16px;aspect-ratio:20/9}
 .readout h2{font-size:clamp(32px,3vw,44px)}
 .readout .label{margin-bottom:12px}
 #share{margin-top:10px;font-size:14px}
+.share-hint{display:block;color:var(--muted);font-size:13px}
+.viewer{scroll-margin-top:16px}
 .score{font-size:16px;letter-spacing:-.02em}
 .score b{font-variant-numeric:tabular-nums;font-size:40px;letter-spacing:-.06em;margin-right:4px;line-height:1.1}
 .metric{display:grid;grid-template-columns:85px 1fr 26px;align-items:center;gap:12px;font-size:15px;margin-top:12px}
@@ -140,8 +142,10 @@ progress::-moz-progress-bar{background:var(--green)}
 .metric strong{font-variant-numeric:tabular-nums;text-align:right}
 .fine{font-size:14px;max-width:80ch;margin-top:20px}
 .fine a,.article p a{text-decoration:underline;text-underline-offset:3px}
-.transcript{margin-top:15px}
-.transcript li{margin:12px 0}
+.transcript{margin-top:clamp(36px,4.5vw,64px);border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:13px;line-height:1.55}
+.transcript summary{font-weight:550;min-height:44px}
+.transcript ol{padding-left:2em;margin:12px 0;max-width:90ch;font-variant-numeric:tabular-nums}
+.transcript li{margin:7px 0;padding-left:4px}
 .challenge{grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:4%;align-items:start;margin-bottom:var(--section);padding-top:32px;border-top:1px solid var(--line)}
 .stage .between{margin-top:8px}
 .stage button{font-size:14px}
@@ -418,7 +422,15 @@ dd{font-weight:600}
 
 /* Shot ratings and the closing sequence on clay */
 .result #comparison{color:var(--cf-ball);font-size:15px;font-weight:600;margin:12px 0 16px}
-.point-example{border-top:1px solid var(--line);padding-top:44px}
+.point-example{border-top:1px solid var(--line);padding-block:var(--section)}
+.point-example .meta{margin-top:12px}
+.point-example .meta+p{max-width:72ch}
+.point-example .fine{max-width:none}
+.point-example .label:before{flex:none}
+.point-example .textlink{font-size:14px}
+.principles .example-link{display:inline-flex;text-decoration:none;text-align:left;margin-top:12px;white-space:normal;line-height:1.5}
+.principles .example-link:hover{text-decoration:underline}
+#method{scroll-margin-top:32px}
 .point-example .label{color:#994329;max-width:none}
 .point-example h2+p,.point-read p,.principles details p{margin-top:14px}
 .point-run{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:26px}
@@ -430,12 +442,20 @@ dd{font-weight:600}
 .point-run small:first-child{font-weight:650;color:#994329}
 .point-run [aria-pressed=true] small:first-child{color:#ffbb93}
 .point-run [aria-pressed=true] span{color:var(--cf-ball)}
-.point-read{display:grid;grid-template-columns:2fr 1fr;gap:6%;margin-top:16px;padding:28px;background:#f6f3eb;border-radius:12px;align-items:center}
+.point-read{display:grid;grid-template-columns:1.24fr 1.7fr minmax(194px,1fr);gap:3%;margin-top:16px;padding:28px;background:#f6f3eb;border-radius:12px;align-items:center}
 .point-read h3{font-size:24px}
+.point-read p{font-size:16px}
+.clay-map{margin:0}
+.clay-map svg{border-radius:9px}
+.clay-map figcaption{text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
+@media(max-width:1040px) and (min-width:801px){
+  .point-read{grid-template-columns:1fr 1.6fr;gap:22px}
+  .point-read dl{grid-column:1/-1}
+}
 .point-read dl{margin:0;font-variant-numeric:tabular-nums}
 .point-read :is(dt,dd):nth-child(-n+2){border:0}
 .point-read :is(dt,dd):nth-last-child(-n+2){font-weight:700}
-.principles{margin-top:44px}
+.principles{padding-top:38px;border-top:1px solid var(--line)}
 .principles h2{margin-bottom:20px}
 .principles details{border-top:1px solid var(--line);padding:20px 0}
 .principles summary{white-space:normal;justify-content:space-between;gap:16px;font-weight:600;font-size:18px}
@@ -447,5 +467,6 @@ dd{font-weight:600}
   .point-run button{padding:10px}
   .point-run small{font-size:12px}
   .point-run b{font-size:16px}
-  .point-read{grid-template-columns:1fr;gap:12px;padding:20px}
+  .point-read{grid-template-columns:1fr;gap:16px;padding:20px}
+  .clay-map{max-width:360px;margin-inline:auto;width:100%}
 }

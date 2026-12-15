@@ -45,15 +45,16 @@
         <p id="player" class="label"></p>
         <h2 id="stroke"></h2>
         <p id="note"></p>
-        <button class="textlink" id="share"><cf-icon name="link"></cf-icon>Copy link to this shot</button>
+        <button class="textlink" id="share" aria-describedby="share-hint" aria-live="polite"><cf-icon name="link"></cf-icon><span id="share-label">Copy shot link</span></button>
+        <span class="share-hint" id="share-hint">Opens the replay at the bounce.</span>
       </div>
       <div>
-        <a href="/index" class="between"><strong>CourtFlair Index <cf-icon name="launch"></cf-icon></strong><span class="score"><b id="rating"></b>/100</span></a>
+        <a href="/index#method" class="between"><strong>Shot rating <cf-icon name="launch"></cf-icon></strong><span class="score"><b id="rating"></b>/100</span></a>
         <div id="bars"></div>
       </div>
     </div>
-    <p class="fine">Shot paths are estimated from one broadcast camera angle. The scores are our judgment, not measured data. <a href="/index">How the Index works</a></p>
-    <details class="transcript"><summary>Shot-by-shot transcript <cf-icon name="down"></cf-icon></summary><ol></ol></details>
+    <p class="fine">Paths and ratings are estimates from a single broadcast angle.</p>
+    <details class="transcript"><summary>Full transcript <cf-icon name="down"></cf-icon></summary><ol></ol></details>
   </section>
 </main>
 <footer></footer>

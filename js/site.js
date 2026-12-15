@@ -48,7 +48,7 @@ const groups = [['Play', [links[0], links[1]]], ['Learn', [links[2], links[3]]],
 footer.innerHTML = `<div class="wrap foot">
   <div class="foot-about">${logo}<p>Shot-by-shot tennis analysis: for pro rallies here, and for your own clips through your AI agent.</p></div>
   <nav aria-label="Footer">${groups.map(([title, items]) => `<div><b>${title}</b>${items.map(l => l[0].endsWith('.md') ? `<a href="${l[0]}" download="SKILL.md">${l[1]}</a>` : link(l)).join('')}</div>`).join('')}</nav>
-  <p class="foot-note">Ratings on this site are our estimates from broadcast video, not measured data.</p></div>`;
+  <p class="foot-note">Shot ratings are estimates based on the available footage.</p></div>`;
 }
 
 // The score when the rally started: fifth set, Federer up 4-3, Nadal serving at deuce.
@@ -68,10 +68,10 @@ if (feature) {
       ${cover}
     </a>
     <div>
-      <p class="label">${here==='/'?'Featured rally':'Melbourne, January 2017'}</p>
+      <p class="label">${here==='/'?'Featured rally':'Full replay'}</p>
       <h2>Federer <i>vs</i> Nadal</h2>
       <p class="meta">Australian Open 2017 <span>Final</span> <span>26 shots</span></p>
-      <p>Federer pulls Nadal wide two shots before the winner. Step through all 26 shots to see how the line opened.</p>
+      <p>Federer pulls Nadal wide on shot 24. Two shots later, he has room to hit the winner down the line.</p>
       ${scoreboard}
       <div class="actions"><a class="btn dark" href="${classic}">${hasMedia ? 'Watch' : 'View'} breakdown <cf-icon name="arrow"></cf-icon></a>
       <a class="textlink" href="${classic}/play"><cf-icon name="target"></cf-icon>Rally IQ</a></div>
@@ -159,13 +159,14 @@ function dropdown(select) {
 document.querySelectorAll('select').forEach(dropdown);
 
 export async function copyText(button, text, done) {
-  const original = button.innerHTML;
+  // Keep the live shot number if playback advances during the confirmation.
+  const original = [...button.childNodes];
   try {
     await navigator.clipboard.writeText(text);
     button.innerHTML = '<cf-icon name="check"></cf-icon>Copied';
     button.disabled = true;
     done?.();
-    setTimeout(() => { button.innerHTML = original; button.disabled = false; }, 1600);
+    setTimeout(() => { button.replaceChildren(...original); button.disabled = false; }, 1600);
   } catch {
     window.prompt('Copy this text', text);
   }
