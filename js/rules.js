@@ -23,25 +23,29 @@ const RULES = {
   styleIntent: {
     agg:  { drive_deep:90, drive_line:85, angle:75, approach:80, loop_deep:45, slice_deep:55, drop:55, short_middle:20, lob:60, pass:90, dip:65, into_net_player:20, volley:85, drop_volley:70, lob_volley:30 },
     all:  { drive_deep:80, drive_line:70, angle:85, approach:95, loop_deep:60, slice_deep:80, drop:85, short_middle:20, lob:75, pass:85, dip:85, into_net_player:20, volley:95, drop_volley:95, lob_volley:45 },
-    moon: { drive_deep:65, drive_line:45, angle:55, approach:35, loop_deep:95, slice_deep:80, drop:50, short_middle:20, lob:95, pass:80, dip:70, into_net_player:20, volley:60, drop_volley:55, lob_volley:50 }
+    cp:   { drive_deep:85, drive_line:55, angle:65, approach:45, loop_deep:68, slice_deep:85, drop:50, short_middle:20, lob:88, pass:95, dip:90, into_net_player:20, volley:60, drop_volley:55, lob_volley:45 },
+    moon: { drive_deep:55, drive_line:40, angle:50, approach:35, loop_deep:95, slice_deep:65, drop:45, short_middle:20, lob:95, pass:70, dip:60, into_net_player:20, volley:55, drop_volley:50, lob_volley:55 }
   },
   // Situation-specific overrides for a style ("situation.intent")
   styleSituation: {
     agg:  { 'attack.loop_deep':35, 'attack.slice_deep':40, 'defend.loop_deep':85, 'defend.slice_deep':80 },
     all:  { 'attack.approach':100, 'defend.slice_deep':90, 'defend.loop_deep':80 },
-    moon: { 'attack.drive_deep':80, 'attack.approach':55, 'defend.loop_deep':100 }
+    cp:   { 'neutral.drive_deep':92, 'attack.drive_deep':90, 'attack.approach':60, 'defend.slice_deep':95, 'defend.loop_deep':85, 'defend.drive_deep':70 },
+    moon: { 'neutral.loop_deep':100, 'attack.drive_deep':75, 'attack.approach':50, 'defend.loop_deep':100 }
   },
   // Where each style likes to stand after the shot
   styleBand: {
     agg:  { net:80, nml:20, base:95, deep:50 },
     all:  { net:95, nml:20, base:90, deep:60 },
-    moon: { net:30, nml:20, base:70, deep:95 }
+    cp:   { net:35, nml:20, base:95, deep:75 },
+    moon: { net:30, nml:20, base:60, deep:95 }
   },
 
   // Layer 3: shot plan vs the opponent's style (missing = matchupDefault)
   matchup: {
     agg:  { loop_deep_bh:92, slice_deep:80, drive_deep_center:80, drive_line:50, angle:55, approach:70, drop:60 },
     all:  { drive_deep:80, drive_deep_center:80, loop_deep:70, slice_deep:55, drop:35, approach:80, lob:88, pass:85, dip:85, into_net_player:15 },
+    cp:   { angle:82, drop:85, loop_deep:78, slice_deep:72, drive_deep_center:72, drive_deep:58, drive_line:48, approach:50, volley:72, into_net_player:15 },
     moon: { approach:90, drop:85, angle:80, loop_deep:45, drive_line:55, drive_deep:70, volley:85 }
   },
   matchupDefault: 65,
@@ -57,18 +61,21 @@ const RULES = {
   serveStyle: {
     agg:  { flat:92, slice:75, kick:55, 'second.kick':85, 'second.slice':70, 'second.flat':35 },
     all:  { flat:72, slice:92, kick:85, 'second.kick':92 },
+    cp:   { flat:62, slice:90, kick:85, 'second.kick':95, 'second.slice':80, 'second.flat':25 },
     moon: { flat:45, slice:75, kick:95, 'second.kick':100 }
   },
   // Layer 2: where each style goes after serving (net = serve-and-volley)
   serveBand: {
     agg:  { net:70, nml:20, base:95, deep:55 },
     all:  { net:95, nml:20, base:85, deep:55 },
-    moon: { net:25, nml:20, base:75, deep:95 }
+    cp:   { net:30, nml:20, base:95, deep:72 },
+    moon: { net:25, nml:20, base:65, deep:95 }
   },
   // Layer 3: serve vs returner style. Keys: type_place, type_bh, place, type; serve_volley blends in when you rush the net
   serveMatchup: {
     agg:  { kick_bh:90, body:85, flat_wide:55, slice_wide:60, serve_volley:70 },
     all:  { kick_bh:85, body:78, slice_wide:80, serve_volley:60 },
+    cp:   { body:84, kick_bh:80, slice_wide:70, flat_wide:52, flat_T:58, serve_volley:42 },
     moon: { slice_wide:88, flat_wide:85, flat_T:80, kick:50, serve_volley:88 }
   },
   // Simulation odds (not scoring): fault chance per serve
@@ -76,18 +83,25 @@ const RULES = {
 };
 
 const STYLES = {
-  agg:  { name:'Aggressive Baseliner', lower:'aggressive baseliner', blurb:'Takes the ball early from the baseline, dictates with pace, and moves in to finish on a volley.', short:'Takes it early, dictates with pace, finishes at the net.' },
-  all:  { name:'All-Court', lower:'all-court player', blurb:'Builds with variety (slice, angles, drop shots) and heads for the net whenever the ball sits up.', short:'Mixes slice, angles and drops, and attacks the net.' },
-  moon: { name:'Moonballer', lower:'moonballer', blurb:'Heavy, high and deep. Lives well behind the baseline, makes you hit one more ball, rarely comes forward. Counterpunchers and defensive baseliners play this way too.', short:'High, heavy and deep. Makes you hit one more ball.' }
+  agg:  { name:'Aggressive Baseliner', lower:'aggressive baseliner', blurb:'Stands on the baseline, takes the ball early and hits hard to the corners. Comes in only to finish.', short:'Takes the ball early and hits hard to the corners.' },
+  all:  { name:'All-Court', lower:'all-court player', blurb:'Mixes slice, angles and drop shots, then follows any short ball to the net to volley.', short:'Mixes slice, angles and drops, then comes to the net.' },
+  cp:   { name:'Counterpuncher', lower:'counterpuncher', blurb:'Holds the baseline, gets every ball back deep and uses your pace against you. Passes and lobs anyone who comes in.', short:'Gets every ball back deep and uses your pace.' },
+  moon: { name:'Moonballer', lower:'moonballer', blurb:'Stands well behind the baseline and loops the ball high with heavy topspin, so you have to hit it above your shoulders.', short:'Loops high and heavy from well behind the baseline.' }
 };
 
-/* Style icons: a tiny side view of each style's signature ball (ground, net, flight) */
+/* Style icons: a side view of each style's signature ball.
+   Thin line = the ground, short post = the net, dot = the ball. You hit from the left. */
 function styleIcon(k, size = ''){
-  const base = '<path d="M2 19H34" stroke-width="1.4" opacity=".45"/><path d="M18 19V13" stroke-width="2"/>';
+  const base = '<path d="M2 19H34" stroke-width="1.5" opacity=".4"/><path d="M18 19V13" stroke-width="2"/>';
   const art = {
-    moon: '<path d="M4 17.5Q18 -7 32 17.5" stroke-width="2" stroke-dasharray="2.4 1.7"/><circle cx="32" cy="17" r="2.3" fill="currentColor" stroke="none"/>',
-    agg:  '<path d="M8 12.1L30.5 13.9" stroke-width="2.1"/><path d="M1.5 10.8H5.5M.5 13.4H4.5" stroke-width="1.4" opacity=".6"/><circle cx="32" cy="14" r="2.3" fill="currentColor" stroke="none"/>',
-    all:  '<path d="M3 17H11.5" stroke-width="1.6" stroke-dasharray="1.8 1.4"/><path d="M10 14.8L12.8 17L10 19.2" stroke-width="1.6"/><path d="M15.5 9.5L27 15.8" stroke-width="2.1"/><circle cx="28.8" cy="16.6" r="2.3" fill="currentColor" stroke="none"/>'
+    // flat and fast, low over the net, with speed marks behind it
+    agg:  '<path d="M9.5 11.4L29.4 13.1" stroke-width="2.2"/><path d="M2 9.2H6.5M.8 12H5.5M2.6 14.8H6.5" stroke-width="1.5" opacity=".55"/><circle cx="31.6" cy="13.3" r="2.4" fill="currentColor" stroke="none"/>',
+    // a run forward to the net, then a volley angled down into the court
+    all:  '<path d="M2.5 16.2H11.5" stroke-width="1.6" stroke-dasharray="2 1.6"/><path d="M9.8 13.8L12.6 16.2L9.8 18.6" stroke-width="1.6"/><path d="M15.2 8.4L27 15.4" stroke-width="2.2"/><circle cx="28.9" cy="16.4" r="2.4" fill="currentColor" stroke="none"/>',
+    // their ball comes in (dashed), meets the racquet and goes straight back, low
+    cp:   '<path d="M30 4.6L8.6 11.6" stroke-width="1.6" stroke-dasharray="2 1.6" opacity=".7"/><path d="M6 7.6V16.4" stroke-width="2.4"/><path d="M8.6 12.6L29.2 15.4" stroke-width="2.2"/><circle cx="31.4" cy="15.7" r="2.4" fill="currentColor" stroke="none"/>',
+    // one tall arc that lands deep
+    moon: '<path d="M4 17.4Q18 -9 31 15.6" stroke-width="2.2"/><circle cx="31.8" cy="16.4" r="2.4" fill="currentColor" stroke="none"/>'
   }[k];
   return `<span class="sicon ${size} s-${k}" aria-hidden="true"><svg viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${base}${art}</svg></span>`;
 }
@@ -101,154 +115,208 @@ const INTENT = {
 };
 
 const SERVE_NOTES = {
-  '1.flat':'Big first serve: your best chance of a free point.',
-  '1.slice':'A first-serve slice with good margin and movement.',
-  '1.kick':'A kick first serve is safe, but it gives up free points.',
-  '2.flat':'Flat second serve: a big double-fault risk.',
-  '2.slice':'Second-serve slice: fair margin, but it sits lower and flatter than a kick.',
-  '2.kick':'Kick second serve: net clearance and a high bounce. The percentage play.'
+  '1.flat':'A flat first serve is your best chance of a free point.',
+  '1.slice':'A slice first serve gives you margin and movement.',
+  '1.kick':'A kick first serve rarely misses, but it rarely wins the point outright.',
+  '2.flat':'A flat second serve has no margin. Expect double faults.',
+  '2.slice':'A slice second serve has fair margin, but it stays lower over the net than a kick.',
+  '2.kick':'A kick second serve clears the net with room and bounces high. It is the safest choice.'
 };
 const SERVE_STYLE_NOTES = {
   agg: {
-    flat:'A big flat serve sets up your forehand on the next ball.',
-    slice:'A slice works, but your pattern is pace plus a forehand.',
-    kick:'Kick is your safety net on a first serve, not your weapon.',
-    'second.kick':'A solid kick second serve lets you start the rally on your terms.',
-    'second.flat':'Even aggressive servers pay for flat second serves.',
-    'band.net':'Serve-and-volley is an occasional surprise for you, not the plan.',
-    'band.deep':'Retreating deep after serving gives up the serve +1 forehand.'
+    flat:'A flat serve gets you a forehand on the next ball.',
+    slice:'A slice works, but you win more points with pace and a forehand.',
+    kick:'On a first serve, a kick gives the returner time you would rather take away.',
+    'second.kick':'A kick second serve lets you start the rally on even terms.',
+    'second.flat':'A flat second serve costs you double faults, however hard you like to hit.',
+    'band.net':'Serve-and-volley is a change-up for you, not your main pattern.',
+    'band.deep':'Backing up after the serve gives away the forehand you served for.'
   },
   all: {
-    flat:'A flat serve works, but variety is your edge.',
-    slice:'Slice that pulls them wide sets up your first volley or an angle.',
-    kick:'A kick buys time to move forward.',
-    'band.net':'Serve-and-volley: the all-court payoff.',
-    'band.deep':'Backing up after the serve wastes the time you just earned.'
+    flat:'A flat serve works, but you get more from mixing spins.',
+    slice:'A slice that pulls them wide sets up your first volley.',
+    kick:'A kick gives you time to get forward.',
+    'band.net':'Serve-and-volley is how an all-court player wins quick points.',
+    'band.deep':'Backing up after the serve gives away the time the serve earned.'
+  },
+  cp: {
+    flat:'A flat serve brings more faults than a counterpuncher wants.',
+    slice:'A slice with margin starts the rally, which is where you win points.',
+    kick:'A kick is hard to attack, so you get the rally you want.',
+    'second.kick':'A kick second serve keeps the double faults away.',
+    'second.flat':'A flat second serve gives away the free points you rely on your opponent to give you.',
+    'band.net':'Serve-and-volley takes a counterpuncher away from the baseline rally.',
+    'band.deep':'A step behind the baseline is fine, but any deeper and the return pins you back.'
   },
   moon: {
-    flat:'Flat serves trade your consistency for risk.',
-    slice:'A slice with margin fits your game.',
-    kick:'Heavy kick with plenty of margin: your kind of serve.',
-    'band.net':'Charging the net after serving is off-script for a moonballer.',
-    'band.base':'You can start on the baseline, but your home is a step behind it.'
+    flat:'A flat serve adds risk your game does not need.',
+    slice:'A slice with margin suits your game.',
+    kick:'A heavy kick with margin sets up your high ball.',
+    'band.net':'A moonballer wins from the back of the court, not at the net.',
+    'band.base':'The baseline is playable, but you have more time a step behind it.'
   }
 };
 const SERVE_MATCH_NOTES = {
   agg: {
-    kick_bh:'A high kick to the backhand takes an aggressive returner out of their strike zone.',
-    body:'Into the body jams a big hitter and takes away their swing.',
-    flat_wide:'Pace out wide gives a big hitter pace to redirect.',
-    slice_wide:'A wide slice hands an aggressive returner a ball to swing at.',
-    serve_volley:'Serve-and-volley against a big returner risks a pass off your own pace.'
+    kick_bh:'A high kick to the backhand lifts the ball above where an aggressive returner likes to hit.',
+    body:'A serve into the body leaves a big hitter no room to swing.',
+    flat_wide:'A flat serve out wide gives a big hitter pace to send back.',
+    slice_wide:'A wide slice gives an aggressive returner room to swing.',
+    serve_volley:'Coming in against a big returner risks a pass hit with your own pace.'
   },
   all: {
-    kick_bh:'A high kick to the backhand stops an all-court player chipping and charging.',
-    body:'Into the body takes away their chip angles.',
-    slice_wide:'Slice out wide pulls them off the court before they can come in.',
-    serve_volley:'An all-court returner is comfortable chipping at your feet.'
+    kick_bh:'A high kick to the backhand is hard to chip and charge.',
+    body:'A serve into the body takes away their chip angles.',
+    slice_wide:'A slice out wide pulls them off the court before they can come in.',
+    serve_volley:'An all-court returner chips the ball low at your feet as you come in.'
+  },
+  cp: {
+    body:'A serve into the body gives a counterpuncher no angle to redirect.',
+    kick_bh:'A high kick to the backhand has little pace for them to use.',
+    slice_wide:'A wide slice moves them, but they are quick enough to get it back.',
+    flat_wide:'A counterpuncher blocks a flat wide serve back with your pace.',
+    flat_T:'A counterpuncher blocks a flat serve back deep down the middle.',
+    serve_volley:'A counterpuncher passes well. Coming in behind the serve is a risk.'
   },
   moon: {
-    slice_wide:'A moonballer returns from deep, so the wide slice angle is wide open.',
-    flat_wide:'Standing deep leaves the wide angle open against a moonballer.',
-    flat_T:'Pace down the T beats a returner standing that far back.',
-    kick:"A kick bounces right into a deep-standing moonballer's strike zone.",
-    serve_volley:"Serve-and-volley attacks a moonballer's slow, high returns."
+    slice_wide:'A moonballer returns from deep, so the wide slice angle is open.',
+    flat_wide:'They stand so deep that a flat wide serve is past them before they reach it.',
+    flat_T:'A flat serve down the T gets through before a deep returner can react.',
+    kick:'A kick bounces up to the height a deep moonballer likes.',
+    serve_volley:'A moonballer returns slow and high, which you can volley away.'
   }
 };
 
 const FUND_NOTES = {
-  'defend.drive_line':"You're on the run. Going for the line from here is a low-percentage gamble.",
-  'defend.drive_deep':'Driving through a defensive ball is possible, but height and depth buy more time.',
-  'defend.angle':'Short angles from a stretched position rarely land.',
+  'defend.drive_line':'You are on the run. A drive at the line from here misses more often than it lands.',
+  'defend.drive_deep':'You can drive a defensive ball, but height and depth give you more time.',
+  'defend.angle':'Short angles hit on the stretch rarely land.',
   'defend.approach':'Coming in behind a defensive ball gives them an easy pass.',
-  'defend.drop':'Drop shots from deep and on the run float up and get punished.',
-  'defend.loop_deep':"Height and depth reset the point when you're stretched.",
-  'defend.slice_deep':'A deep slice buys time to recover.',
-  'defend.pass':'Passing on the run is hard; a lob gives you more margin.',
-  'attack.approach':'Short ball, sitting up. Hitting through it and closing the net is the classic play.',
+  'defend.drop':'A drop shot hit from deep and on the run floats, and they put it away.',
+  'defend.loop_deep':'A high, deep ball gives you time to recover when you are stretched.',
+  'defend.slice_deep':'A deep slice gives you time to recover.',
+  'defend.pass':'Passing on the run is hard. A lob gives you more margin.',
+  'attack.approach':'The ball sat up short. Hitting through it and coming in is the standard play.',
   'attack.loop_deep':'The ball sat up, and a loop gives back the time you earned.',
-  'attack.slice_deep':'A slice off a sitter is safe, but it lets them off the hook.',
+  'attack.slice_deep':'A slice off a short, high ball is safe, but it lets them back into the point.',
   'attack.drive_deep':'You stepped in and hit through the short ball.',
-  'attack.drive_line':'Short ball, open court: a good moment to go for it.',
-  'attack.drop':'Drop shot from inside the court: well disguised.',
+  'attack.drive_line':'A short ball with open court is the right time to go for the line.',
+  'attack.drop':'A drop shot from inside the court is hard to read.',
   'neutral.drive_line':'Going for the line off a neutral ball risks an error for little gain.',
-  'neutral.approach':'Approaching off a neutral ball leaves you exposed to the pass.',
+  'neutral.approach':'Coming in off a neutral ball leaves you open to the pass.',
   'neutral.drop':'A drop shot from the baseline off a neutral ball is easy to read.',
-  'neutral.drive_deep':'Deep and heavy keeps a neutral rally in your favour.',
-  'neutral.loop_deep':'Deep with lots of net clearance: no free points.',
-  'neutral.angle':'Angles off a neutral ball can work, but they open the court for you as well.',
-  '*.short_middle':'A short ball in the middle is a free attack for them.',
-  '*.into_net_player':'Hitting at the net player hands them an easy volley.',
-  '*.pass':'Passing into the open side.',
-  '*.dip':"Low at the net player's feet forces them to volley up.",
-  '*.lob':"Up and over the net player's head.",
-  'volley.volley':'Volleying into the space away from them.',
-  'volley.drop_volley':'A soft drop volley works when they are pinned deep.',
-  'volley.lob_volley':'A lob volley from the net is a low-percentage trick shot.'
+  'neutral.drive_deep':'A deep drive keeps a neutral rally in your favor.',
+  'neutral.loop_deep':'A deep ball that clears the net by a lot gives them nothing to attack.',
+  'neutral.angle':'An angle off a neutral ball can work, but it opens your court too.',
+  '*.short_middle':'A short ball in the middle lets them attack.',
+  '*.into_net_player':'A ball hit at the net player is an easy volley for them.',
+  '*.pass':'A pass into the open side.',
+  '*.dip':'A ball low at their feet makes the net player volley up.',
+  '*.lob':'A lob over the net player.',
+  'volley.volley':'A volley into the open space.',
+  'volley.drop_volley':'A drop volley works when they are pinned deep.',
+  'volley.lob_volley':'A lob volley from the net rarely comes off.'
 };
 
 const STYLE_NOTES = {
   agg: {
-    drive_deep:'Taking it early and hitting through the court: your game.',
-    drive_line:'Changing direction with pace is your weapon.',
-    approach:'Finishing forward after the attack suits your game.',
-    loop_deep:'A loop is fine, but an aggressive baseliner wants to take time away, not give it.',
-    slice_deep:'Slice is a rescue shot for you, not a building block.',
-    volley:'Moving in to finish on the volley completes your pattern.',
-    'attack.loop_deep':'An aggressive baseliner punishes a short ball with pace, not height.',
+    drive_deep:'You took it early and hit through the court. That is your game.',
+    drive_line:'Changing direction with pace is how you win points.',
+    approach:'Coming in to finish after an attacking ball suits your game.',
+    loop_deep:'A loop is playable, but an aggressive baseliner takes time away. A loop gives it back.',
+    slice_deep:'For you, a slice is for getting out of trouble, not for building a point.',
+    volley:'You came in to finish on the volley, as your style does.',
+    'attack.loop_deep':'An aggressive baseliner hits a short ball hard instead of looping it.',
     'attack.slice_deep':'An aggressive baseliner hits through a short ball instead of slicing it.',
-    'defend.loop_deep':'Even aggressive players loop to escape trouble.',
-    'band.deep':'Standing that far back gives up your biggest asset: taking the ball early.'
+    'defend.loop_deep':'Aggressive players loop too when they are in trouble.',
+    'band.deep':'From that far back you cannot take the ball early.'
   },
   all: {
-    approach:'Getting to the net is the payoff of your game.',
-    drop:'Variety like the drop shot is your edge.',
-    slice_deep:'Slice is a building block in your game.',
-    angle:'Using the whole court with angles fits your game.',
-    loop_deep:'A loop is a legitimate option, but it leaves your net game unused.',
-    volley:'Finishing at the net is your game.',
-    drop_volley:'Soft hands at the net: all-court at its best.',
-    'band.deep':'Retreating deep pulls you away from the front of the court, where your game lives.'
+    approach:'Getting to the net is the aim of an all-court game.',
+    drop:'The drop shot is part of the variety you win with.',
+    slice_deep:'You build points with the slice.',
+    angle:'Angles that use the whole court suit your game.',
+    loop_deep:'A loop is playable, but it keeps you away from the net.',
+    volley:'You finished at the net, where an all-court player wins points.',
+    drop_volley:'A soft drop volley is an all-court shot.',
+    'band.deep':'Backing up takes you away from the net, where you win points.'
+  },
+  cp: {
+    pass:'A counterpuncher wins a lot of points with passing shots like this.',
+    dip:'A low ball at their feet is how a counterpuncher sets up the pass.',
+    lob:'A lob over a net player is a counterpuncher\'s standard reply.',
+    drive_deep:'A deep drive off their pace keeps them back.',
+    slice_deep:'A low slice gives them no pace to attack.',
+    loop_deep:'A loop is playable, but a counterpuncher usually sends the ball back lower and faster.',
+    drive_line:'Going for the line risks the errors a counterpuncher waits for the opponent to make.',
+    approach:'A counterpuncher wins from the baseline and rarely needs to come in.',
+    drop:'A drop shot is a gamble for a player who wins long rallies.',
+    volley:'You are away from the baseline, where a counterpuncher is strongest.',
+    'neutral.drive_deep':'A steady deep drive, again and again, is the counterpuncher\'s rally ball.',
+    'attack.drive_deep':'A counterpuncher drives a short ball deep and keeps the rally going.',
+    'defend.slice_deep':'A deep slice on the run gets you back to neutral.',
+    'defend.loop_deep':'Height gives you time to recover, though a slice keeps the ball lower.',
+    'band.net':'At the net you cannot counterpunch.',
+    'band.deep':'A step back is fine, but from deeper you cannot use their pace.'
   },
   moon: {
-    loop_deep:'Heavy, high and deep: exactly your game.',
-    lob:"The lob is a moonballer's best friend.",
-    approach:'Coming forward is off-script for a moonballer and gives them a target.',
-    drive_line:'Going for lines trades your biggest strength, consistency, for risk.',
-    drive_deep:'A solid drive, but your plan is height and margin.',
-    volley:'Volleying is outside your comfort zone. Get back to the baseline.',
-    'attack.drive_deep':'A moonballer can still step in and drive a sitter deep.',
-    'defend.loop_deep':'This is where a moonballer turns defence into a neutral rally.',
-    'band.net':'Standing at the net is out of your comfort zone.',
-    'band.base':'You can hold the baseline, but your home is a step or two behind it.'
+    loop_deep:'A high, heavy, deep ball is the moonballer\'s main shot.',
+    lob:'A deep lob pushes them back and gives you time to recover.',
+    approach:'Coming in takes a moonballer away from the high ball and gives them a target.',
+    drive_line:'Going for the lines gives up the consistency you win with.',
+    drive_deep:'The drive is sound, but you win with height and margin.',
+    slice_deep:'A slice stays low. Your game depends on getting the ball up high.',
+    pass:'A pass is fine here, though a moonballer more often lobs.',
+    volley:'A moonballer is not at home at the net. Get back behind the baseline.',
+    'neutral.loop_deep':'A high, heavy ball off a neutral ball is how a moonballer builds every point.',
+    'attack.drive_deep':'A moonballer can still step in and drive a short ball deep.',
+    'defend.loop_deep':'A high loop from defense gets a moonballer back to a neutral rally.',
+    'band.net':'At the net you cannot hit your high ball.',
+    'band.base':'The baseline is playable, but you have more time a step or two behind it.'
   }
 };
 
 const MATCH_NOTES = {
   agg: {
-    loop_deep_bh:'A high ball to the backhand pulls an aggressive baseliner out of their strike zone.',
-    slice_deep:'A low, skidding slice makes an aggressive baseliner lift the ball.',
-    drive_deep_center:'Deep through the middle takes away their angles.',
-    drive_line:'Trading pace near the lines is their game, not yours to win.',
-    angle:'Angles open the court for their bigger shot.'
+    loop_deep_bh:'A high ball to the backhand lifts it above where an aggressive baseliner likes to hit.',
+    slice_deep:'A low, skidding slice makes an aggressive baseliner hit up.',
+    drive_deep_center:'A deep ball through the middle gives them no angle.',
+    drive_line:'Trading pace near the lines suits them more than you.',
+    angle:'An angle opens the court for their bigger shot.',
+    approach:'Coming in rushes them, but they hit a hard pass.',
+    drop:'A drop shot pulls them off the baseline, where they are less sure.'
   },
   all: {
-    drop:'A drop shot invites an all-court player forward, where they want to be.',
-    slice_deep:'A floating slice is an approach ball for an all-court player.',
-    drive_deep:'Deep drives keep an all-court player pinned back.',
-    drive_deep_center:'Deep drives keep an all-court player pinned back.',
-    approach:'Taking the net first denies them their favourite spot.',
-    lob:'Lobs keep a net player honest.',
-    pass:"Passing shots punish an all-court player's approach.",
-    dip:'A dipping ball forces them to volley up.',
-    into_net_player:'Feeding a volleyer a ball at chest height.'
+    drop:'A drop shot brings an all-court player forward, where they want to be.',
+    slice_deep:'A floating slice is a ball an all-court player can come in on.',
+    drive_deep:'A deep drive keeps an all-court player back.',
+    drive_deep_center:'A deep drive keeps an all-court player back.',
+    loop_deep:'A high, deep ball is hard for them to come in on.',
+    approach:'Getting to the net first keeps them away from it.',
+    lob:'A lob makes a net player think twice about closing in.',
+    pass:'A passing shot makes an all-court player pay for coming in.',
+    dip:'A dipping ball makes them volley up.',
+    into_net_player:'A ball at chest height is an easy volley for them.'
+  },
+  cp: {
+    angle:'A short angle pulls a counterpuncher off the baseline and gives them no pace.',
+    drop:'A drop shot brings a counterpuncher to the net, where they are weakest.',
+    loop_deep:'A high, slow ball gives a counterpuncher no pace to use.',
+    slice_deep:'A slow slice makes a counterpuncher create their own pace.',
+    drive_deep_center:'A deep ball through the middle gives them no angle to redirect.',
+    drive_deep:'A counterpuncher sends your pace straight back. A hard drive alone will not get through.',
+    drive_line:'A counterpuncher runs down drives to the line and waits for you to miss one.',
+    approach:'A counterpuncher passes and lobs well. Come in only behind a very good ball.',
+    volley:'A volley into space ends the rally before they can settle into it.',
+    into_net_player:'A ball at chest height is an easy volley for them.'
   },
   moon: {
-    approach:'Taking their high ball out of the air robs a moonballer of time.',
-    drop:'Drawing a moonballer forward pulls them off their spot.',
-    angle:'Angles drag a moonballer away from their deep home base.',
-    loop_deep:'Out-looping a moonballer is playing their game.',
-    drive_line:'A moonballer retrieves line drives all day. Patience pays more.',
-    volley:'Finishing at the net ends the moonball rally.'
+    approach:'Taking their high ball out of the air gives a moonballer less time.',
+    drop:'A drop shot pulls a moonballer forward from deep in the court.',
+    angle:'An angle drags a moonballer away from their position deep behind the baseline.',
+    loop_deep:'Trading loops with a moonballer is playing the rally they want.',
+    drive_line:'A moonballer gets drives to the line back all day. Patience works better.',
+    drive_deep:'A deep drive keeps them back, but they have time to loop it.',
+    volley:'A volley ends the rally before the next moonball.'
   }
 };

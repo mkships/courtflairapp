@@ -13,10 +13,11 @@ for (const shot of shots) {
   marker.textContent = shot.id;
   marker.title = 'Shot ' + shot.id + ' · ' + shot.player + ' · ' + shot.stroke;
   marker.setAttribute('aria-label', marker.title);
+  marker.className = shot.player === 'Nadal' ? 'k-n' : 'k-f';
   marker.onclick = () => select(shot);
   timeline.append(marker);
   const row = document.createElement('li');
-  row.textContent = `0:${shot.contact.toFixed(2).padStart(5,'0')} — ${shot.note} (${shot.score}/100)`;
+  row.textContent = `0:${shot.contact.toFixed(2).padStart(5,'0')} · ${shot.player} · ${shot.note} (${shot.score}/100)`;
   $('.transcript ol').append(row);
 }
 

@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tennis video analysis and tactics · CourtFlair</title>
-  <meta name="description" content="Review your own tennis footage with the CourtFlair prompt, play a pro rally or discover your style in a simulated tiebreak.">
+  <meta name="description" content="Build a prompt that gets an AI chat to review your tennis clips shot by shot. Then test your shot selection on a Federer and Nadal rally, or find your playing style in a tiebreak.">
   <meta name="theme-color" content="#0e3528">
   <meta property="og:title" content="Tennis video analysis and tactics · CourtFlair">
-  <meta property="og:description" content="Review your own tennis footage with the CourtFlair prompt, play a pro rally or discover your style in a simulated tiebreak.">
+  <meta property="og:description" content="Build a prompt that gets an AI chat to review your tennis clips shot by shot. Then test your shot selection on a Federer and Nadal rally, or find your playing style in a tiebreak.">
   <meta property="og:image" content="https://courtflair.vercel.app/court.svg">
   <meta property="og:url" content="https://courtflair.vercel.app/">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/inter-latin-wght.woff2" crossorigin>
+  <link rel="stylesheet" href="/css/chrome.css">
   <link rel="stylesheet" href="/css/site.css">
   <link rel="preload" as="image" href="/court.svg">
   <script type="module" src="/js/site.js"></script>
@@ -26,29 +27,41 @@
   <section class="hero">
     <div class="wrap">
       <h1>Review your<br>last point.</h1>
-      <p>Take a clip to your AI chat. Use our tennis prompt to find the shot that changed the point and get a drill for your next session.</p>
+      <p>Film a point. Paste our prompt into an AI chat that can watch video. It finds the shot that decided the point and gives you one drill for your next hit.</p>
       <div class="actions">
         <a class="btn lime" href="/lab">Build my prompt <cf-icon name="arrow"></cf-icon></a>
-        <a class="btn outline" href="/lab/courtflair-review/SKILL.md" download="SKILL.md"><cf-icon name="download"></cf-icon>Get SKILL.md</a>
+        <a class="btn outline" href="/lab/courtflair-review/SKILL.md" download="SKILL.md"><cf-icon name="download"></cf-icon>Download the skill file</a>
       </div>
     </div>
   </section>
-  <section class="wrap choices" aria-label="On court">
+  <section class="wrap choices" aria-label="Two games">
     <a href="/classics/federer-nadal-ao-2017/play">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 5h32v38H8zM14 5v38M34 5v38M14 11h20M14 37h20M5 24h38M24 11v26"/><path class="flight" d="M31 39 15 15"/><circle cx="15" cy="15" r="4"/></svg>
-      <div><small>Predict the next shot</small><h2>Rally IQ <cf-icon name="launch"></cf-icon></h2>
-        <p>When the rally pauses, call Federer’s shot. Then watch what he played.</p></div>
+      <div><small>Predict the next shot</small><h2>Rally IQ <cf-icon name="arrow"></cf-icon></h2>
+        <p>A 26-shot rally from the 2017 Australian Open final pauses four times. Call Federer’s next shot, then see what he hit and why.</p></div>
     </a>
     <a href="/game">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 6c0 19 34 17 34 36M41 6C41 25 7 23 7 42M9 12h30M9 36h30M15 18h18M15 30h18"/><circle cx="24" cy="24" r="4"/></svg>
-      <div><small>Discover your playing style</small><h2>Tennis DNA <cf-icon name="launch"></cf-icon></h2>
-        <p>Play a tiebreak. Your shots and recovery positions reveal which of three styles fits you best.</p></div>
+      <div><small>Find your playing style</small><h2>Tennis DNA <cf-icon name="arrow"></cf-icon></h2>
+        <p>Play a tiebreak against the computer. Your targets, shots and recovery positions show which of four styles you play.</p></div>
     </a>
   </section>
   <section class="library">
     <div class="wrap feature" aria-label="Featured classic"></div>
   </section>
-  <div class="wrap method"><h2>What makes a good shot?</h2><a class="textlink" href="/index">See how we rate a shot <cf-icon name="arrow"></cf-icon></a></div>
+  <section class="wrap method">
+    <div>
+      <h2>What makes a good shot?</h2>
+      <p>Every shot gets a CourtFlair Index out of 100. It combines where the ball landed, whether it was the right shot to hit, and how it flew.</p>
+      <a class="textlink" href="/index">Try the shot calculator <cf-icon name="arrow"></cf-icon></a>
+    </div>
+    <figure class="sample">
+      <figcaption><span>Federer’s winner, shot 26</span><b>98<i>/100</i></b></figcaption>
+      <div class="metric">Placement <small>40%</small><progress max="100" value="99" aria-label="Placement"></progress><strong>99</strong></div>
+      <div class="metric">Selection <small>35%</small><progress max="100" value="99" aria-label="Selection"></progress><strong>99</strong></div>
+      <div class="metric">Trajectory <small>25%</small><progress max="100" value="97" aria-label="Trajectory"></progress><strong>97</strong></div>
+    </figure>
+  </section>
 </main>
 <footer></footer>
 </body>

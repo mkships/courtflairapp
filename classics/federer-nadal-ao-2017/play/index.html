@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rally IQ · Federer vs Nadal | CourtFlair</title>
-  <meta name="description" content="Guess what Federer played next in the Australian Open final.">
+  <meta name="description" content="A rally from the 2017 Australian Open final pauses four times. Pick the shot you think Federer hits next.">
   <meta name="theme-color" content="#0e3528">
   <meta property="og:title" content="Rally IQ · Federer vs Nadal | CourtFlair">
-  <meta property="og:description" content="Guess what Federer played next in the Australian Open final.">
+  <meta property="og:description" content="A rally from the 2017 Australian Open final pauses four times. Pick the shot you think Federer hits next.">
   <meta property="og:image" content="https://courtflair.vercel.app/court.svg">
   <meta property="og:url" content="https://courtflair.vercel.app/classics/federer-nadal-ao-2017/play">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/inter-latin-wght.woff2" crossorigin>
+  <link rel="stylesheet" href="/css/chrome.css">
   <link rel="stylesheet" href="/css/site.css">
   <script type="module" src="/js/challenge.js"></script>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -31,8 +32,8 @@
     <div class="stage">
       <video hidden playsinline preload="metadata" aria-label="Federer and Nadal’s 26-shot rally with ball tracking" muted></video>
       <div class="between media-only">
-        <button class="textlink" id="replay"><cf-icon name="play"></cf-icon>Replay lead-in</button>
-        <button class="textlink" id="sound" aria-pressed="false">Sound off</button>
+        <button class="textlink" id="replay"><cf-icon name="replay"></cf-icon><span>Replay the lead-up</span></button>
+        <button class="textlink" id="sound" aria-pressed="false"><cf-icon name="mute"></cf-icon><span>Sound off</span></button>
       </div>
     </div>
     <div id="decision" aria-live="polite" tabindex="-1"></div>
