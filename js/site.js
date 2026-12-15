@@ -42,12 +42,14 @@ document.addEventListener('keydown', e => {
   if (nav.classList.contains('open')) { toggle(false); menu.focus(); }
 });
 const footer = document.querySelector('footer');
+if (footer) {
 footer.classList.add('site-footer');
 const groups = [['Play', [links[0], links[1]]], ['Learn', [links[2], links[3]]], ['Review', [links[4], ['/lab/courtflair-review/SKILL.md','Download the skill']]]];
 footer.innerHTML = `<div class="wrap foot">
   <div class="foot-about">${logo}<p>Shot-by-shot tennis analysis: for pro rallies here, and for your own clips through your AI agent.</p></div>
   <nav aria-label="Footer">${groups.map(([title, items]) => `<div><b>${title}</b>${items.map(l => l[0].endsWith('.md') ? `<a href="${l[0]}" download="SKILL.md">${l[1]}</a>` : link(l)).join('')}</div>`).join('')}</nav>
   <p class="foot-note">Ratings on this site are our estimates from broadcast video, not measured data.</p></div>`;
+}
 
 // The score when the rally started: fifth set, Federer up 4-3, Nadal serving at deuce.
 export const scoreboard = `<table class="board" aria-label="Score when the rally started">

@@ -750,7 +750,7 @@ function startMatch(){
   Sound.init();
   S.matchStarted = true; S.setupOpen = false; S.reportOpen = false;
   S.style = $('#stylePick :checked').value;
-  S.oppChoice = $('#oppPick :checked').value;
+  S.oppChoice = $('input[name=opp]:checked').value;
   S.mode = $('#modePick :checked').value;
   S.oppStyle = S.oppChoice === 'random' ? pick(Object.keys(STYLES)) : S.oppChoice;
   S.score = { me: 0, opp: 0 }; S.point = 1; S.decisions = []; S.last = null;
@@ -1269,8 +1269,9 @@ function buildSetup(){
   try { const s = localStorage.getItem('courtFlair.style'); if (s && STYLES[s]) S.style = s; } catch (e) {}
   $('#stylePick').innerHTML = Object.entries(STYLES).map(([k, v]) =>
     `<div><input type="radio" name="style" id="style-${k}" value="${k}" ${k === S.style ? 'checked' : ''}><label for="style-${k}">${styleIcon(k)}<span><b>${v.name}</b><span><span class="lg">${v.blurb}</span><span class="sh">${v.short}</span></span></span></label></div>`).join('');
-  $('#oppPick').innerHTML = [['random', 'Random'], ...Object.entries(STYLES).map(([k, v]) => [k, v.name])].map(([k, n]) =>
-    `<span><input type="radio" name="opp" id="opp-${k}" value="${k}" ${k === S.oppChoice ? 'checked' : ''}><label for="opp-${k}">${STYLES[k] ? styleIcon(k, 'sm') : '<span class="sicon sm s-rand"><cf-icon name="shuffle"></cf-icon></span>'}${n}</label></span>`).join('');
+  $('#oppRand').innerHTML = `<input type="radio" name="opp" id="opp-random" value="random" ${S.oppChoice === 'random' ? 'checked' : ''}><label for="opp-random"><cf-icon name="shuffle"></cf-icon>Random</label>`;
+  $('#oppPick').innerHTML = Object.entries(STYLES).map(([k, v]) =>
+    `<span><input type="radio" name="opp" id="opp-${k}" value="${k}" ${k === S.oppChoice ? 'checked' : ''}><label for="opp-${k}">${styleIcon(k, 'sm')}${v.name}</label></span>`).join('');
 }
 
 const svg = $('#court');
