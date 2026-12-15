@@ -1,0 +1,20 @@
+#setupModal .modal-card,#report{border-radius:14px}
+#setupTitle{font-size:32px;letter-spacing:-.035em;font-variation-settings:normal}
+#stylePick{margin-top:14px}
+#setupModal .opps label{padding-inline:10px;font-variation-settings:normal}
+#setupModal .opps input:checked+label{background:var(--ink);color:var(--surface)}
+#setupModal .sec{margin-top:20px}
+#setupModal .start{background:var(--ball);color:var(--ball-ink);border-color:var(--ball-edge)}
+#guideBody a{color:inherit}
+.dna-report{background:var(--surface-2);padding:18px 20px;margin:15px 0;border-radius:10px}
+.dna-report h2{margin-top:6px}
+.dna-report p+p{margin-top:10px}
+.dna-report .train{background:var(--ball);color:var(--ball-ink);border:0;padding:10px 16px;font-size:14px;min-height:40px;width:auto;height:auto;margin:12px 6px 10px 0}
+#settingsBtn:disabled{opacity:.6}
+@media(max-width:480px){
+  .dna-report{padding:14px}
+  .dna-report .train{white-space:normal;max-width:100%;margin-right:0}
+}
+
+.review-style{color:inherit}
+#setupModal .start,.dna-report .train{background:#134635;color:white;border-color:#134635}
