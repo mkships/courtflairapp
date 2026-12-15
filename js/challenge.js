@@ -119,12 +119,12 @@ function finish(){
   render(`<h2>Down the line.</h2>
     <p>Federer had pulled Nadal wide with the previous forehand. When the reply came back across court, the line was open.</p>
     <div class="calls">${results.map(call => `<div><span>${call.label===call.actual?'You called it':'You guessed '+call.label.toLowerCase()}</span><b>${call.actual}</b></div>`).join('')}</div>
-    <div class="actions"><button class="btn dark">Play again</button><a class="textlink" href="/game">Discover your playing style ↗</a></div>`);
+    <div class="actions"><button class="btn dark">Play again</button><a class="textlink" href="/game">Try Tennis DNA ↗</a></div>`);
   box.querySelector('button').onclick = () => {turn = 0; results.length = 0; ask();};
 }
 replay.disabled = true;
 draw(shots[0]);
-render(`<p class="label">Federer vs Nadal</p><h2>Test your tennis IQ</h2>
+render(`<p class="label">Federer vs Nadal</p><h2>Predict the next shot</h2>
   <p>When the rally pauses, guess where Federer goes next. Then see what he played and why it worked.</p>
   <div class="actions"><button class="btn dark"><cf-icon name="play"></cf-icon>Start rally</button></div>`,false);
 box.querySelector('button').onclick = ask;

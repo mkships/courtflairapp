@@ -25,7 +25,7 @@ customElements.define('cf-icon', class extends HTMLElement {
 const logo = `<a class="logo" href="/" aria-label="CourtFlair home">
   <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#d9f24b"/>
   <path d="M2.5 11Q17 18 2.5 25M33.5 11Q19 18 33.5 25" fill="none" stroke="#0a3426" stroke-width="2.6" transform="rotate(-32 18 18)"/></svg>CourtFlair</a>`;
-const links = [[classic+'/play','Predict the next shot'], ['/game','Discover your playing style'], ['/classics', 'Classics'], ['/index','Shot ratings'], ['/lab','Video review']];
+const links = [[classic+'/play','Rally IQ'], ['/game','Tennis DNA'], ['/classics', 'Classics'], ['/index','Shot ratings'], ['/lab','Video review']];
 const here = location.pathname.replace(/\/$/, '') || '/';
 function link([path, text]) {
   const active = here === path || (path === '/classics' && here === classic);
@@ -76,7 +76,7 @@ if (feature) {
       <p class="meta">Australian Open 2017 <span>Final</span> <span>26 shots</span></p>
       <p>Two shots before the winner, Federer pulls Nadal wide. Step through the point to see how the space opened up.</p>
       <div class="actions"><a class="btn dark" href="${classic}">${hasMedia ? 'Watch' : 'View'} breakdown <cf-icon name="arrow"></cf-icon></a>
-      <a class="textlink" href="${classic}/play"><cf-icon name="target"></cf-icon>Predict the next shot</a></div>
+      <a class="textlink" href="${classic}/play"><cf-icon name="target"></cf-icon>Rally IQ</a></div>
     </div>`;
 }
 
