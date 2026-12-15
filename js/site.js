@@ -25,7 +25,7 @@ customElements.define('cf-icon', class extends HTMLElement {
 const logo = `<a class="logo" href="/" aria-label="CourtFlair home">
   <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#d9f24b"/>
   <path d="M2.5 11Q17 18 2.5 25M33.5 11Q19 18 33.5 25" fill="none" stroke="#0a3426" stroke-width="2.6" transform="rotate(-32 18 18)"/></svg>CourtFlair</a>`;
-const links = [[classic+'/play','Play the Rally'], ['/dna','Tennis DNA'], ['/classics', 'Classics'], ['/index','Scoring'], ['/lab','Lab']];
+const links = [[classic+'/play','Play the Rally'], ['/dna','Playing style'], ['/game','Play a match'], ['/classics', 'Classics'], ['/index','Shot ratings'], ['/lab','Video review']];
 const here = location.pathname.replace(/\/$/, '') || '/';
 function link([path, text]) {
   const active = here === path || (path === '/classics' && here === classic);
@@ -37,7 +37,7 @@ document.querySelector('header').innerHTML = `<div class="wrap mast">
   <nav id="nav" aria-label="Main">
     ${links.slice(0,-1).map(link).join('')}
   </nav>
-  ${here === '/lab' ? '<a class="btn lime" href="/lab/courtflair-review/SKILL.md" download="SKILL.md"><cf-icon name="download"></cf-icon>SKILL.md</a>' : '<a class="btn lime" href="/lab"><cf-icon name="lab"></cf-icon>Open Lab</a>'}
+  ${here === '/lab' ? '<a class="btn lime" href="/lab/courtflair-review/SKILL.md" download="SKILL.md"><cf-icon name="download"></cf-icon>SKILL.md</a>' : '<a class="btn lime" href="/lab">Video review <cf-icon name="arrow"></cf-icon></a>'}
   <button class="burger" aria-expanded="false" aria-label="Toggle menu" aria-controls="nav"><cf-icon name="menu"></cf-icon></button>
 </div>`;
 const menu = document.querySelector('.burger');

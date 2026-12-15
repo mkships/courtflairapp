@@ -11,6 +11,19 @@ Use the supplied footage. If it cannot be read, request a playable clip or order
 
 Number each racket contact from the serve. Separate faults, lets and new points. Distinguish contact time from bounce time. Mark a volley or an unreturned serve explicitly. Give a time range when the exact frame is unclear. Use court lines and the receiver’s position at contact to describe the target. Distinguish observation from inferred intent.
 
+## Personalise the decision
+
+Use the player's stated style or a profile they supply from the CourtFlair game. If none is given, offer a style choice or proceed neutrally. Do not infer a fixed identity from one rally or assign the same style to both players.
+
+Start with the sound choices available given time, balance, target, recovery position and the opponent’s likely replies. Adjust only shot selection when the style changes which next ball the player wants. Record the neutral selection rating, the revised rating and the specific reason whenever they differ. Use the revised selection once in the Index. Keep placement and trajectory fixed.
+
+- Aggressive baseliner — look for early contact and recovery for a follow-up drive.
+- All-court player — look for an opening to approach and whether the player covered the likely pass.
+- Moonballer — look for time to reset and a high, deep ball that pushes the opponent back.
+- For another style, use the player's stated plan.
+
+A stretched player may need the same defensive slice in every style. A short approach that leaves an easy pass should not earn a bonus just because a player likes the net. Avoid adjustments when the matchup or recovery is unclear.
+
 ## Rate what is visible
 
 For each clear shot estimate these three components on a 0–100 scale.

@@ -1,55 +1,81 @@
 import './site.js';
-import {indexScore, dnaScore, videoWeights, dnaWeights} from './scoring.js';
+import {indexScore, videoWeights} from './scoring.js';
 
 const examples = [
-  {name:'Defensive slice on the run',
-    video:[[86,92,82],'The slice lands deep and stays low enough to slow the next attack.'],
-    dna:[[88,85,70],'An all-court player slices crosscourt and recovers behind the baseline against a big hitter.']},
-  {name:'Short ball to the forehand',
-    video:[[56,91,75],'You spot the open corner, but the drive lands close to the service line.'],
-    dna:[[89,93,83],'An aggressive baseliner drives into the open corner and follows in against a deep defender.']},
-  {name:'Second serve out wide',
-    video:[[90,44,77],'A flat second serve clips the sideline. The placement was excellent, but there was little margin.'],
-    dna:[[52,40,55],'A moonballer goes for a flat second serve and rushes the net against an all-court returner.']}
+  {
+    name:'Defensive slice on the run',
+    note:'You’re outside the sideline on your backhand. Your opponent is waiting just inside the baseline.',
+    ratings:[86,92,82],
+    reason:'The crosscourt slice buys you time to get back. It lands deep enough to keep your opponent from stepping in, but it sits up just enough for them to stay on the attack.',
+    plans:{
+      neutral:[92,'A lower bounce would make them lift the reply. That’s your chance to get back on level terms.'],
+      agg:[92,'Even a big hitter needs time here. Recover first, then look for a forehand you can take early.'],
+      all:[92,'Hold off on coming in. From this far wide, you’d leave the line open for a pass.'],
+      moon:[92,'The slice gives you the same reset you’d usually look for with a high loop.']
+    }
+  },
+  {
+    name:'Short ball to the forehand',
+    note:'You drive into the open corner and follow the ball to the net. Your opponent reaches it on the run.',
+    ratings:[56,85,75],
+    reason:'You found the opening, but the drive landed near the service line. The extra time let your opponent set up a passing shot.',
+    plans:{
+      neutral:[85,'Aim deeper before moving in. You want the next ball above net height.'],
+      agg:[78,'Holding the baseline would leave you a second forehand to attack. Rushing forward gives that up.'],
+      all:[90,'Following the drive puts you in position for a volley. Split-step as they hit to cover the pass.'],
+      moon:[74,'Staying back for a high, deep follow-up would give you more time to cover the open court.']
+    }
+  },
+  {
+    name:'Flat second serve out wide',
+    note:'Your first serve went long. You hit another flat serve and it catches the outside edge of the box.',
+    ratings:[90,44,77],
+    reason:'The serve dragged the returner off court. The risk was the flat flight over the high part of the net with no serve left.',
+    plans:{
+      neutral:[44,'Keep the wide target. Add spin to give the ball more room to drop.'],
+      agg:[48,'The angle opens up your first forehand. A slice serve can create that angle with more margin.'],
+      all:[44,'The wide angle also opens up a crosscourt return. Cover it before closing in.'],
+      moon:[38,'A kick serve gives you more time to settle behind the baseline for a long rally.']
+    }
+  }
 ];
-const models = {
-  video:{name:'Video Index', metrics:['Shot placement','Shot selection','Ball trajectory'], weights:videoWeights, score:indexScore},
-  dna:{name:'DNA decision score', metrics:['Fundamentals','Style fit','Matchup'], weights:dnaWeights, score:dnaScore}
-};
 const $ = selector => document.querySelector(selector);
 const select = $('#example');
+const style = $('#style');
 examples.forEach(({name},i) => select.add(new Option(name,i)));
-let mode = 'video';
-
-function update() {
-  const model = models[mode];
-  const ratings = [...document.querySelectorAll('#inputs input')].map(input => {
-    input.previousElementSibling.querySelector('strong').textContent = input.value;
-    return Number(input.value);
-  });
-  const original = examples[select.selectedIndex][mode][0];
-  $('#reset').disabled = ratings.every((n,i) => n === original[i]);
-  $('#kind').textContent = model.name;
-  $('#score').value = model.score(ratings);
-  $('#formula').textContent = ratings.map((n,i) => n+' × '+model.weights[i]+'%').join(' + ');
-}
-function load() {
-  const model = models[mode];
-  const [ratings,note] = examples[select.selectedIndex][mode];
-  $('#note').textContent = note;
-  $('#inputs').innerHTML = model.metrics.map((name,i) => `
-    <label><span class="between">${name} · ${model.weights[i]}% <strong></strong></span>
-      <input type="range" min="0" max="100" step="1" value="${ratings[i]}" aria-label="${name}"></label>`).join('');
+const names = ['Shot placement','Shot selection','Ball trajectory'];
+const changes = [
+  ['The new landing spot puts the receiver under more pressure.', 'The receiver has more room to set up the reply.'],
+  ['This choice leaves you better prepared for the likely reply.', 'A different choice would leave you less court to cover.'],
+  ['The new flight gives the receiver less chance to attack.', 'The flight gives the receiver a more comfortable contact.']
+];
+function load(keepFlight=false){
+  const previous = [...document.querySelectorAll('#inputs input')];
+  const example = examples[select.selectedIndex];
+  const [selection,advice] = example.plans[style.value];
+  const initial = [...example.ratings];
+  initial[1] = selection;
+  $('#note').textContent = example.note;
+  $('#review').href = '/lab?style='+style.value;
+  $('#inputs').innerHTML = names.map((name,i) => `
+    <label><span class="between">${name} · ${videoWeights[i]}% <strong></strong></span>
+      <input type="range" min="0" max="100" value="${keepFlight && i!==1 ? previous[i].value : initial[i]}" aria-label="${name}"></label>`).join('');
+  function update(){
+    const ratings = [...document.querySelectorAll('#inputs input')].map(input => {
+      input.previousElementSibling.querySelector('strong').textContent = input.value;
+      return Number(input.value);
+    });
+    const impact = ratings.map((n,i) => (n-initial[i])*videoWeights[i]);
+    const biggest = impact.reduce((a,b,i) => Math.abs(b)>Math.abs(impact[a]) ? i : a,0);
+    const changed = impact[biggest] !== 0;
+    $('#score').value = indexScore(ratings);
+    $('#reset').disabled = !changed;
+    $('#reason').textContent = changed ? names[biggest]+' makes the biggest difference. '+changes[biggest][impact[biggest]>0?0:1] : example.reason;
+    $('#advice').textContent = changed ? 'The original shot rated '+indexScore(initial)+'/100. '+(ratings[1]===selection ? advice : 'Reset the ratings to see why the original decision fit this situation.') : advice;
+  }
+  $('#inputs').oninput = update;
   update();
 }
-const switches = document.querySelectorAll('[data-model]');
-for (const button of switches) button.onclick = () => {
-  if (mode === button.dataset.model) return;
-  mode = button.dataset.model;
-  switches.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
-  load();
-};
-select.onchange = load;
-$('#inputs').oninput = update;
-$('#reset').onclick = load;
+style.onchange = () => load(true);
+select.onchange = $('#reset').onclick = () => load();
 load();

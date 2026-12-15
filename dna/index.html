@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tennis DNA · CourtFlair</title>
+<title>Discover your playing style · CourtFlair</title>
 <meta name="description" content="Discover which playing style fits your choices in a simulated tiebreak, then train your tactical decisions.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -13,12 +13,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Big+Shoulders+Display:wght@800&family=Figtree:wght@700&display=swap">
 <link rel="stylesheet" href="/css/styles.css">
 <link rel="stylesheet" href="/css/mobile.css" media="(max-width:640px)">
+<link rel="stylesheet" href="/css/dna.css">
 </head>
 <body>
 <div class="app">
   <header class="top">
     <a class="brand" href="/" aria-label="CourtFlair home" style="color:inherit;text-decoration:none"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="13" fill="#D9F24B" stroke="#9FB321" stroke-width="1"/><path d="M4.2 8.5C8.5 11 8.5 17 4.2 19.5M23.8 8.5C19.5 11 19.5 17 23.8 19.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>CourtFlair</a>
-    <p class="tag">Tennis DNA · Tiebreak to seven</p>
+    <p class="tag">Discover your playing style</p>
     <div class="top-actions">
       <button class="tbtn" type="button" id="soundBtn" aria-pressed="true" title="Sound"><i data-lucide="volume-2" class="on"></i><i data-lucide="volume-x" class="off"></i><span class="lbl" id="soundLabel">Sound on</span></button>
       <button class="tbtn" type="button" id="settingsBtn"><i data-lucide="settings-2"></i><span class="lbl">Match settings</span></button>
@@ -103,8 +104,8 @@
 <div class="modal" id="setupModal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
     <a href="/" style="display:inline-block;color:inherit;margin-bottom:14px;text-decoration:none">← CourtFlair home</a>
-    <h2 id="setupTitle">Tennis DNA</h2>
-    <p class="muted">Play a simulated tiebreak to seven. Your shot choices and recovery positions shape your report.</p>
+    <h2 id="setupTitle">Discover your playing style</h2>
+    <p class="muted">Play a tiebreak to seven. We’ll look at which shots you choose and where you move afterwards.</p>
     <div class="opps" id="goalPick" role="group" aria-label="Tiebreak mode">
       <span><input name="goal" type="radio" id="discover" checked><label for="discover">Discover my style</label></span>
       <span><input name="goal" type="radio" id="practice"><label for="practice">Practise a style</label></span>
@@ -126,7 +127,7 @@
 </div>
 
 <div class="modal" id="reportModal" hidden>
-  <div class="modal-card wide" id="report" role="dialog" aria-modal="true" aria-label="Tennis DNA report"></div>
+  <div class="modal-card wide" id="report" role="dialog" aria-modal="true" aria-label="Playing style report"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>

@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CourtFlair Lab · CourtFlair</title>
+  <title>Video review · CourtFlair</title>
   <meta name="description" content="Create a tennis video review prompt for your AI chat, or download a reusable CourtFlair review skill.">
   <meta name="theme-color" content="#0e3528">
-  <meta property="og:title" content="CourtFlair Lab · CourtFlair">
+  <meta property="og:title" content="Video review · CourtFlair">
   <meta property="og:description" content="Create a tennis video review prompt for your AI chat, or download a reusable CourtFlair review skill.">
   <meta property="og:image" content="https://courtflair.vercel.app/court.svg">
   <meta property="og:url" content="https://courtflair.vercel.app/lab">
@@ -24,8 +24,7 @@
 <main id="main">
   <div class="wrap lab">
     <div class="lab-title">
-      <p class="kicker"><cf-icon name="lab"></cf-icon>CourtFlair Lab</p>
-      <h1>Review a rally</h1>
+      <h1>Build your video review prompt</h1>
       <p>Choose what to look for. Copy the prompt into a video-capable AI chat and attach your clip there.</p>
     </div>
     <section class="builder" aria-label="Rally review prompt builder">
@@ -36,6 +35,14 @@
           <option value="far">Me, starting at the far end</option>
           <option value="both">Both players</option>
         </select>
+        <label for="style">Playing style</label>
+        <select id="style">
+          <option value="neutral">No preference</option>
+          <option value="agg">Aggressive baseliner</option>
+          <option value="all">All-court player</option>
+          <option value="moon">Moonballer</option>
+        </select>
+        <a class="style-help" href="/dna">Unsure? Discover your playing style →</a>
         <fieldset><legend>What do you want to review?</legend>
           <label><input type="radio" name="focus" value="point" checked>Full point</label>
           <label><input type="radio" name="focus" value="serve">Serve + 1</label>
@@ -57,7 +64,7 @@
     <section class="skill">
       <div>
         <h2>Review clips regularly?</h2>
-        <p>Use the reusable skill for a shot chart, tactical notes and a drill. The download includes the full review instructions. Your selections above only change the prompt.</p>
+        <p>Use the reusable skill for a shot chart, tactical notes and a drill. The download includes the full review instructions. For the skill, tell your AI which style you play.</p>
         <details><summary>How to use the skill <cf-icon name="down"></cf-icon></summary>
           <p>In a tool that supports Agent Skills, save the file inside a <code>courtflair-review</code> folder in its skills directory. Attach your video or time-stamped frames and ask it to use <code>courtflair-review</code>. Tell it which player to follow.</p>
         </details>

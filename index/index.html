@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Scoring · CourtFlair</title>
-  <meta name="description" content="Compare the CourtFlair Index for video with the decision score used in Tennis DNA. Try both scoring models with practice examples.">
+  <meta name="description" content="See how placement, shot selection and trajectory affect a rally rating.">
   <meta name="theme-color" content="#0e3528">
   <meta property="og:title" content="Scoring · CourtFlair">
-  <meta property="og:description" content="Compare the CourtFlair Index for video with the decision score used in Tennis DNA. Try both scoring models with practice examples.">
+  <meta property="og:description" content="See how placement, shot selection and trajectory affect a rally rating.">
   <meta property="og:image" content="https://courtflair.vercel.app/court.svg">
   <meta property="og:url" content="https://courtflair.vercel.app/index">
   <meta name="twitter:card" content="summary_large_image">
@@ -23,49 +23,33 @@
 <header></header>
 <main id="main">
   <section class="wrap intro">
-    <h1>How scoring works</h1>
-    <p>A video shows where the ball went. Tennis DNA records what you chose to do. The two scores answer different questions.</p>
+    <h1>What makes a good shot?</h1>
+    <p>Pick a situation and try a playing style. The ball lands in the same place. What changes is whether the shot sets up the next ball you want.</p>
   </section>
   <section class="wrap scoring">
-    <div class="comparison">
-      <div><h2>Video · CourtFlair Index</h2><p>How well did the shot work?</p>
-        <dl><dt>Shot placement</dt><dd>40%</dd><dt>Shot selection</dt><dd>35%</dd><dt>Ball trajectory</dt><dd>25%</dd></dl>
-        <a class="textlink" href="/lab">Build a review prompt <cf-icon name="arrow"></cf-icon></a>
-      </div>
-      <div><h2>Game · Tennis DNA</h2><p>How well did the plan fit the situation?</p>
-        <dl><dt>Fundamentals</dt><dd>40%</dd><dt>Style fit</dt><dd>40%</dd><dt>Matchup</dt><dd>20%</dd></dl>
-        <a class="textlink" href="/dna">Find your style <cf-icon name="arrow"></cf-icon></a>
-      </div>
-    </div>
-    <h2>Try a practice example</h2>
-    <p>These examples use illustrative ratings. Switch models to score the same situation from the other perspective.</p>
     <div class="columns calculator">
       <div>
-        <div class="switcher" role="group" aria-label="Scoring method">
-          <button data-model="video" aria-pressed="true">Video Index</button>
-          <button data-model="dna" aria-pressed="false">Tennis DNA</button>
-        </div>
-        <label class="sr" for="example">Example</label>
-        <select id="example"></select><p id="note"></p>
+        <label for="example">Situation</label>
+        <select id="example"></select>
+        <p id="note"></p>
+        <label for="style">Playing style</label>
+        <select id="style">
+          <option value="neutral">No preference</option>
+          <option value="agg">Aggressive baseliner</option>
+          <option value="all">All-court player</option>
+          <option value="moon">Moonballer</option>
+        </select>
         <div id="inputs"></div>
       </div>
-      <div class="result">
-        <p class="label" id="kind"></p>
+      <div class="result" aria-live="polite">
+        <p class="label">Shot rating</p>
         <output id="score"></output><span>/100</span>
-        <p id="formula"></p>
+        <p id="reason"></p><p id="advice"></p>
         <button class="textlink" id="reset">Reset ratings</button>
       </div>
     </div>
-    <section class="article">
-      <h2>Reading the numbers</h2>
-      <h3>Video review</h3>
-      <p>Placement measures the space you leave the opponent. Selection weighs the risk against the alternatives. Trajectory considers how the flight helps you buy time or take it away. The ratings are estimates. If the camera misses the landing, leave placement and the total blank. Half points round to the nearest even number.</p>
-      <h3>Tennis DNA</h3>
-      <p>Fundamentals cover shot choice, target and recovery. Style fit measures how closely the shot and recovery match a playing style. Matchup considers how that plan works against this opponent. Half points round up.</p>
-      <p>Discovery mode compares your choices with all three styles. The highest average fit sets the style for the whole scorecard. Your scores can change as that lead changes. In practice mode you set the style upfront.</p>
-      <h3>Play the Rally</h3>
-      <p>Each call earns one to three points based on its risks and how much court it leaves open. Two different choices can earn full marks. Your total out of 12 stays separate from the two models above.</p>
-    </section>
+    <div class="between footnote"><p>These are practice examples. Move a slider to see what would change.</p>
+      <a class="textlink" id="review" href="/lab">Review your own footage <cf-icon name="arrow"></cf-icon></a></div>
   </section>
 </main>
 <footer></footer>

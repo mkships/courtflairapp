@@ -211,8 +211,9 @@ function describe(dec, kind){
 const tone = s => s >= 75 ? 'g' : s >= 50 ? 'm' : 'b';
 
 /* ============ match state ============ */
+const discoveryPage = !!document.querySelector('#goalPick');
 const S = {
-  phase: 'setup', discover: true, style: 'all', oppChoice: 'random', oppStyle: 'moon',
+  phase: 'setup', discover: discoveryPage, style: 'agg', oppChoice: 'random', oppStyle: 'moon',
   score: { me: 0, opp: 0 }, point: 1, rally: 0,
   me: { x: 18, y: 79 }, opp: { x: 18, y: 0.5 }, sit: null,
   mode: 'serve', serve: null,
@@ -747,7 +748,7 @@ function nextPoint(){ S.point++; S.phase = 'play'; beginPoint(); render(); }
 function startMatch(){
   Sound.init();
   S.matchStarted = true; S.setupOpen = false; S.reportOpen = false;
-  S.discover = $('#discover').checked;
+  S.discover = discoveryPage && $('#discover').checked;
   S.style = S.discover ? 'all' : $('#stylePick :checked').value;
   S.oppChoice = $('#oppPick :checked').value;
   S.mode = $('#modePick :checked').value;
@@ -1050,7 +1051,7 @@ function renderControls(){
   go.classList.remove('alt');
   if (S.phase === 'setup'){ go.textContent = 'Set up match'; go.disabled = false; go.classList.add('alt'); }
   else if (S.phase === 'between'){ go.textContent = 'Next point'; go.disabled = false; go.classList.add('alt'); }
-  else if (S.phase === 'over'){ go.textContent = 'View Tennis DNA'; go.disabled = false; go.classList.add('alt'); }
+  else if (S.phase === 'over'){ go.textContent = 'View match report'; go.disabled = false; go.classList.add('alt'); }
   else if (S.dockCollapsed && playing && !(S.sel.target && S.sel.type && S.sel.rec)){ go.textContent = 'Show controls'; go.disabled = false; go.classList.add('alt'); }
   else { go.textContent = S.busy ? (kind === 'receive' ? 'They are serving…' : 'Ball in play…') : kind === 'serve' ? 'Serve' : 'Play shot'; go.disabled = !(playing && S.sel.target && S.sel.type && S.sel.rec); }
 }
@@ -1082,7 +1083,7 @@ function renderCoach(){
   $('#setupModal').hidden = !S.setupOpen;
   $('#settingsBtn').disabled = S.busy;
   $('#resume').hidden = !(S.matchStarted && ph !== 'over');
-  $('#startLabel').innerHTML = S.matchStarted ? '<span class="lg">Start new match</span><span class="sh">New match</span>' : 'Start tiebreak';
+  $('#startLabel').innerHTML = S.matchStarted ? '<span class="lg">Start new match</span><span class="sh">New match</span>' : discoveryPage ? 'Start tiebreak' : 'Start match';
   $('#reportModal').hidden = !(S.reportOpen && ph === 'over');
   if (S.reportOpen && ph === 'over') renderReport();
 
@@ -1092,7 +1093,7 @@ function renderCoach(){
   if (S.decisions.length && S.guideOpen && !S.guidePref && !S.guideAuto){ S.guideAuto = true; setGuide(false, false); }
   renderPointCard();
   if (S.decisions.length) renderMeter($('#meter'));
-  else $('#meter').innerHTML = '<h3>Tennis DNA</h3><p class="muted">After a few shots you’ll see how closely your choices fit each style.</p>';
+  else $('#meter').innerHTML = '<h3>Playing style</h3><p class="muted">After a few shots you’ll see how closely your choices fit each style.</p>';
   renderDock();
 }
 
@@ -1140,7 +1141,7 @@ function renderDock(){
   }
   else if (ph === 'over'){
     const w = me > opp; mood = w ? 'win' : 'lose';
-    html = moment(w ? 'Match won!' : 'Match lost', `${me}–${opp} against ${aLower(S.oppStyle)}.`, 'Open your Tennis DNA report for your style and practice drill.');
+    html = moment(w ? 'Match won!' : 'Match lost', `${me}–${opp} against ${aLower(S.oppStyle)}.`, 'Review your decisions in the match report.');
   }
   else {
     const label = k === 'serve' ? `${S.serve.no === 1 ? 'First' : 'Second'} serve` : k === 'receive' ? 'Their serve'
@@ -1205,7 +1206,7 @@ function renderMeter(node){
   const verdict = S.decisions.length < 3 ? 'Play a few more shots to see a pattern.'
     : S.discover ? (close.length > 1 ? 'Two or more styles are within two points.' : 'Closest fit so far · ' + STYLES[ranking[0].key].name)
     : 'Practice style · ' + STYLES[S.style].name;
-  node.innerHTML = `<h3>Tennis DNA · Style fit</h3>
+  node.innerHTML = `<h3>Style fit</h3>
     ${ranking.map(({key,mean}) => `<div class="mrow ${key===S.style?'me':''}">${styleIcon(key)}
       <div class="mcol"><span>${STYLES[key].name}</span><div class="bar"><i class="${tone(mean)}" style="width:${mean}%"></i></div></div>
       <span class="val">${Math.round(mean)}</span></div>`).join('')}
@@ -1220,12 +1221,13 @@ function dnaReport(decisions){
   const heading = fits.length === 1 ? STYLES[top].name : 'Mixed style';
   const explanation = fits.length === 1 ? STYLES[top].short : new Intl.ListFormat('en').format(fits.map(k => STYLES[k].name)) + ' finished within two points. Try each in practice mode.';
   return `<section class="dna-report">
-    <p class="note">Your Tennis DNA · ${decisions.length} decisions in this tiebreak</p>
+    <p class="note">Your playing style · ${decisions.length} decisions in this tiebreak</p>
     <h2>${heading}</h2><p>${explanation}</p>
     <p><b>Point ${example.point}</b> · ${esc(cap(example.desc))}. Fit with ${STYLES[top].name} · ${example.ev.styleAll[top].score}/100.</p>
-    <p><b>Tennis IQ</b> · ${strength.score===focus.score ? 'Your four tactical areas finished level.' : strength.name + ' led at ' + strength.score + '/100.'} Next focus · ${focus.name.toLowerCase()} (${focus.score}/100).</p>
+    <p><b>Tactical feedback</b> · ${strength.score===focus.score ? 'Your four tactical areas finished level.' : strength.name + ' led at ' + strength.score + '/100.'} Next focus · ${focus.name.toLowerCase()} (${focus.score}/100).</p>
     <p>${focus.drill}</p>
     ${fits.map(k => `<button class="tbtn train" data-train="${k}">Practise ${STYLES[k].name} →</button>`).join('')}
+    <p><a class="review-style" href="/lab?style=${top}">Review footage as ${aLower(top)} →</a></p>
     <p class="note">This profile reflects your choices in the simulation. A different opponent may bring out another style.</p>
   </section>`;
 }
@@ -1252,7 +1254,7 @@ function renderReport(){
     <span class="pill ${won ? 'win' : 'lose'}">${won ? 'Tiebreak won' : 'Tiebreak lost'}</span>
     <h2>${S.score.me}–${S.score.opp} against ${aLower(S.oppStyle)}</h2>
     <p class="muted">${S.discover ? 'Discovery' : 'Practice'} · Decisions scored against ${STYLES[S.style].name}.</p>
-    ${dnaReport(D)}
+    ${discoveryPage ? dnaReport(D) : ''}
     <div class="cats">${cats.map(([n, v]) => `<div class="cat"><span>${n}</span><strong class="${tone(v)}">${v}%</strong></div>`).join('')}</div>
     ${meter.outerHTML}
     <h3 style="margin-top:18px">Decisions to review</h3>
@@ -1273,11 +1275,12 @@ function buildSetup(){
     `<div><input type="radio" name="style" id="style-${k}" value="${k}" ${k === S.style ? 'checked' : ''}><label for="style-${k}">${styleIcon(k)}<span><b>${v.name}</b><span><span class="lg">${v.blurb}</span><span class="sh">${v.short}</span></span></span></label></div>`).join('');
   $('#oppPick').innerHTML = [['random', 'Random'], ...Object.entries(STYLES).map(([k, v]) => [k, v.name])].map(([k, n]) =>
     `<span><input type="radio" name="opp" id="opp-${k}" value="${k}" ${k === S.oppChoice ? 'checked' : ''}><label for="opp-${k}">${STYLES[k] ? styleIcon(k, 'sm') : '<span class="sicon sm s-rand"><i data-lucide="shuffle"></i></span>'}${n}</label></span>`).join('');
-  $('#goalPick').addEventListener('change', updateGoal);
+  $('#goalPick')?.addEventListener('change', updateGoal);
   updateGoal();
 }
 
 function updateGoal(){
+  if (!discoveryPage) return;
   const discover = $('#discover').checked;
   $('#stylePick').hidden = discover;
   $('#styleHint').textContent = discover
@@ -1334,8 +1337,10 @@ $('#go').addEventListener('click', () => {
   if (S.sit && S.sit.kind === 'serve') playServe(); else playShot();
 });
 function syncSetup(train){
-  $('#discover').checked = !train && S.discover;
-  $('#practice').checked = !$('#discover').checked;
+  if (discoveryPage){
+    $('#discover').checked = !train && S.discover;
+    $('#practice').checked = !$('#discover').checked;
+  }
   if (train || !S.discover) $('#style-' + (train || S.style)).checked = true;
   $('#opp-' + S.oppChoice).checked = true;
   $('#mode-' + S.mode).checked = true;

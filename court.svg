@@ -6,10 +6,10 @@
       <stop offset="1" stop-color="#528057"/>
     </linearGradient>
     <radialGradient id="felt" cx=".74" cy=".23" r=".79">
-      <stop stop-color="#f7ff8c"/>
-      <stop offset=".43" stop-color="#def64a"/>
-      <stop offset=".69" stop-color="#bbdc23"/>
-      <stop offset=".84" stop-color="#8ba919"/>
+      <stop stop-color="#f8f3cb"/>
+      <stop offset=".43" stop-color="#d9df91"/>
+      <stop offset=".69" stop-color="#b3bd62"/>
+      <stop offset=".84" stop-color="#88924b"/>
       <stop offset=".98" stop-color="#596e15"/>
       <stop offset="1" stop-color="#718918"/>
     </radialGradient>

@@ -1,5 +1,5 @@
 @font-face{font-family:Inter;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{--hero:url(/court.svg);--ink:#102921;--muted:#52635b;--line:#d4dbd1;--lime:#dafa51;--paper:#fcfdfb;--green:#32684e;--section:clamp(50px,5.1vw,92px)}
+:root{--hero:url(/court.svg);--ink:#102921;--muted:#52635b;--line:#d4dbd1;--lime:#e8f1e7;--paper:#fcfdfb;--green:#32684e;--section:clamp(50px,5.1vw,92px)}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 Inter,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
 main{flex:1}
@@ -49,7 +49,7 @@ details[open] summary cf-icon{transform:rotate(180deg)}
 .dark{background:var(--ink);color:white}
 .dark:hover{background:var(--green)}
 .lime{background:var(--lime);color:var(--ink)}
-.lime:hover{background:#e7ff8b}
+.lime:hover{background:#c9dfce}
 .outline{border:1px solid #ffffffa3;background:#082a201a}
 .outline:hover{background:#ffffff25}
 .actions{flex-wrap:wrap;gap:16px;margin-top:32px}
@@ -216,13 +216,13 @@ progress{accent-color:var(--green);width:100%;height:14px}
 .kicker cf-icon{width:19px}
 .hero .kicker{color:var(--lime)}
 .choices{display:grid;grid-template-columns:1fr 1fr;padding-block:clamp(35px,4vw,68px)}
-.choices a{display:flex;align-items:start;gap:22px;padding-right:5vw}
-.choices a+a{padding:0 0 0 5vw;border-left:1px solid var(--line)}
+.choices a{display:flex;align-items:start;gap:22px;padding-right:3vw}
+.choices a+a{padding:0 0 0 3vw;border-left:1px solid var(--line)}
 .choices a>svg{flex:0 0 52px;width:52px;stroke:var(--ink);stroke-width:1.8;fill:none}
 .choices circle{fill:var(--lime)}
 .flight{stroke-dasharray:3 2}
 .choices small{color:var(--green);font-size:11px}
-.choices h2{display:flex;align-items:center;gap:14px;margin:8px 0 12px;font-size:clamp(28px,2.55vw,44px)}
+.choices h2{display:flex;align-items:center;gap:14px;margin:8px 0 12px;font-size:clamp(24px,2.05vw,36px)}
 .choices h2 cf-icon{width:.68em}
 .choices p,.method p{font-size:clamp(15px,1.15vw,18px);margin:0}
 .choices a:hover h2,.method a:hover{color:var(--green)}
@@ -313,3 +313,20 @@ dd{font-weight:600}
   .hero .actions{gap:8px}
   .hero .btn{font-size:13px;padding:0 13px}
 }
+.mast .btn{background:transparent;color:white;border:1px solid #ffffff65}
+.mast .btn:hover{background:#ffffff17}
+.hero em{color:inherit}
+.calls>div{display:grid;gap:4px;padding-block:10px;border-bottom:1px solid var(--line)}
+.calls>div span{font-size:14px}
+.calculator label{font-weight:550;display:block;margin:14px 0 6px}
+.calculator .result{padding:32px}
+.result p:not(.label){font-size:16px}
+.result output{font-size:clamp(84px,9vw,124px)}
+#style{margin-top:8px}
+.settings select+label{display:block;margin-top:18px}
+.style-help{display:block;color:var(--green);font-size:14px;margin-top:8px;text-decoration:underline}
+.footnote{border-top:1px solid var(--line);padding-top:20px}
+.footnote p{font-size:15px}
+@media(max-width:1050px){.mast nav{gap:19px}}
+/* Keep the embedded Index panel in the full breakdown only. */
+.challenge video{aspect-ratio:16/9;object-fit:cover;object-position:left center}

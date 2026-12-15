@@ -12,12 +12,24 @@ const focuses = {
   recovery: 'After each shot, compare the recovery position with the angles available to the opponent. Identify the most costly gap.',
   choice: 'Find the toughest shot choice. Compare the target, margin and risk of two plausible options given the time available.'
 };
+const styles = {
+  neutral: 'No playing style specified. Assess the situation without assuming a style.',
+  agg: 'I play as an aggressive baseliner. Check whether I took time away and recovered for the next drive.',
+  all: 'I play all-court tennis. Check whether my approach earned a manageable volley and I covered the pass.',
+  moon: 'I play as a moonballer. Check whether height and depth gave me time to reset and pushed the opponent back.'
+};
+const selected = new URLSearchParams(location.search).get('style');
+if (Object.hasOwn(styles,selected)) $('#style').value = selected;
 const ratings = 'Estimate placement (40%), selection (35%) and trajectory (25%) out of 100 per shot. Show all three and the weighted CourtFlair Index. Round ties to even. Leave uncertain scores and incomplete totals blank.';
 function update() {
+  const both = $('#player').value === 'both';
+  $('#style').disabled = both;
+  if (both) $('#style').value = 'neutral';
   $('#export-note').hidden = !$('#overlay').checked;
   $('#prompt').textContent = [
     'Review this tennis clip. '+players[$('#player').value],
     'Chart each contact with time, hitter, stroke and landing zone. Flag uncertainty. Don’t guess speed, spin or height.',
+    both ? 'Assess each player’s recovery and options against the opponent without assuming a style.' : styles[$('#style').value] + ' Apply this only to me. Judge selection by the available time, recovery, opponent position and how the choice sets up my next shot. Explain any style adjustment. Never change placement or trajectory for style.',
     focuses[$('input[name=focus]:checked').value],
     $('#question').value.trim(),
     $('#ratings').checked && ratings,
@@ -29,6 +41,7 @@ $('.settings').oninput = update;
 $('#copy').onclick = () => copyText($('#copy'), $('#prompt').textContent);
 $('#reset').onclick = () => {
   $('#player').selectedIndex = 0;
+  $('#style').selectedIndex = 0;
   $('input[value=point]').checked = true;
   $('#question').value = '';
   $('#ratings').checked = true;
