@@ -25,7 +25,7 @@
 <main id="main">
   <section class="wrap intro">
     <h1>What makes a good shot?</h1>
-    <p>Pick a situation, then a playing style. The ball lands in the same place every time. What changes is whether the shot sets up the next ball that style wants.</p>
+    <p>Judge the choice at contact. Then look at where the ball landed and how it flew. Try a playing style to see when the next shot you want changes the decision.</p>
   </section>
   <section class="wrap scoring">
     <div class="columns calculator">
@@ -34,24 +34,47 @@
         <select id="example"></select>
         <p id="note"></p>
         <label for="style">Playing style</label>
-        <select id="style">
-          <option value="neutral">No fixed style</option>
-          <option value="agg">Aggressive baseliner</option>
-          <option value="all">All-court player</option>
-          <option value="cp">Counterpuncher</option>
-          <option value="moon">Moonballer</option>
-        </select>
+        <select id="style"></select>
         <div id="inputs"></div>
       </div>
       <div class="result" aria-live="polite">
         <p class="label">CourtFlair Index</p>
         <output id="score"></output><span>/100</span>
+        <p id="comparison"></p>
         <p id="reason"></p><p id="advice"></p>
         <button class="textlink" id="reset"><cf-icon name="reset"></cf-icon>Reset sliders</button>
       </div>
     </div>
-    <div class="between footnote"><p>These three situations are worked examples. Move a slider to see how each part changes the score.</p>
+    <div class="between footnote"><p>Move a slider to try your own ratings. Changing style only revisits selection.</p>
       <a class="textlink" id="review" href="/lab">Review your own footage <cf-icon name="arrow"></cf-icon></a></div>
+  </section>
+  <section class="wrap scoring point-example" aria-labelledby="point-title">
+    <p class="label">Paris 2025 · Final · First championship point</p>
+    <h2 id="point-title">How depth set up the angle</h2>
+    <p>Sinner had Alcaraz running. Two forehands later, Alcaraz had Sinner outside the singles line. Follow the last four shots to see how control changed.</p>
+    <div class="point-run" id="sequence" role="group" aria-label="Choose a shot to see its rating"></div>
+    <div class="point-read" aria-live="polite">
+      <div><h3 id="shot-title"></h3><p id="observed"></p><p id="inferred"></p></div>
+      <dl id="components"></dl>
+    </div>
+    <p class="fine">Estimated from one camera. Both players use neutral ratings. Control and intent are tactical interpretations and carry no extra weight.</p>
+    <div class="principles">
+      <h2>How we rate a shot</h2>
+      <details open><summary>What counts toward the Index?<cf-icon name="down"></cf-icon></summary>
+        <p><b>Placement · 40%</b> Where did the ball land? A short angle can stretch an opponent as effectively as depth can keep them back.</p>
+        <p><b>Selection · 35%</b> Given the incoming ball, time, balance and both players’ positions, what could you reasonably play? Compare the likely reply with a realistic alternative before looking at the result.</p>
+        <p><b>Trajectory · 25%</b> Does the visible flight take time away, give you time to recover or leave enough margin? A flat drive can work as well as a high loop.</p>
+        <p>We weight the three estimates and round once, with exact halves going to the nearest even number. If the camera misses a component, we leave the total blank.</p>
+      </details>
+      <details><summary>When does style change a decision?<cf-icon name="down"></cf-icon></summary>
+        <p>We start neutral for each player. A stated plan can change selection when two sound options set up different next shots. A hybrid player might attack again from the baseline or move in. We judge the plan once, using only what was available at contact.</p>
+        <p>A forced recovery or a poor gamble earns no style bonus. A miss can follow a good choice, and a winner can come from a poor one.</p>
+      </details>
+      <details><summary>How does the whole point matter?<cf-icon name="down"></cf-icon></summary>
+        <p>Earlier shots shape the space and time available now. We trace pressure, recovery and changes in control to explain the sequence. A later winner never changes an earlier rating.</p>
+        <p>The <a href="/game">Tennis DNA game</a> scores its own decisions separately using fundamentals (40%), style fit (40%) and matchup (20%). Those weights never enter a video rating.</p>
+      </details>
+    </div>
   </section>
 </main>
 <footer></footer>

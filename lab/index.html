@@ -41,14 +41,16 @@
           <option value="far">I start at the far end</option>
           <option value="both">Review both players</option>
         </select>
-        <label for="style">Your playing style</label>
-        <select id="style">
-          <option value="neutral">No fixed style</option>
-          <option value="agg">Aggressive baseliner</option>
-          <option value="all">All-court player</option>
-          <option value="cp">Counterpuncher</option>
-          <option value="moon">Moonballer</option>
-        </select>
+        <div id="solo-style">
+          <label for="style">Your playing style</label>
+          <select id="style"></select>
+        </div>
+        <div id="both-styles" hidden>
+          <label for="near-style">Near player’s style</label>
+          <select id="near-style"></select>
+          <label for="far-style">Far player’s style</label>
+          <select id="far-style"></select>
+        </div>
         <a class="style-help" href="/game">Not sure? Play Tennis DNA to find out<cf-icon name="arrow"></cf-icon></a>
         <fieldset><legend>What should the review cover?</legend>
           <label><input type="radio" name="focus" value="point" checked>The whole point</label>
@@ -63,7 +65,7 @@
           <button type="button">Was my serve target right?</button>
           <button type="button">Where should I have recovered?</button>
         </div>
-        <label class="check"><input id="ratings" type="checkbox" checked> Include CourtFlair Index scores</label>
+        <label class="check"><input id="ratings" type="checkbox" checked> Include estimated CourtFlair Index scores</label>
         <label class="check"><input id="overlay" type="checkbox"> Ask for an annotated video</label>
         <small id="export-note" hidden>This needs an AI tool that can edit video. If yours cannot, you get a list of edits with timestamps instead.</small>
       </div>
@@ -77,7 +79,7 @@
     <section class="skill">
       <div>
         <h2>Teach your AI agent to do this every time</h2>
-        <p>Give your agent the CourtFlair skill once. After that, attach a clip and tell it to “review this with courtflair-review”. The skill holds the full review instructions, so there is nothing to paste. Tell your agent which style you play.</p>
+        <p>Give your agent the CourtFlair skill once. After that, attach a clip and tell it to “review this with courtflair-review”. The skill holds the full review instructions, so there is nothing to paste. Share a playing plan for either player or leave both neutral.</p>
         <details><summary>How to give the skill to your agent <cf-icon name="down"></cf-icon></summary>
           <p>If your agent supports Agent Skills, save the file inside a <code>courtflair-review</code> folder in its skills directory. If it does not, upload the file to the chat and tell the agent to follow it. Then attach your video or time-stamped frames and say which player to follow.</p>
         </details>

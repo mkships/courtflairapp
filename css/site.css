@@ -415,3 +415,37 @@ dd{font-weight:600}
 .act{display:grid;gap:8px;justify-items:start}
 .act small{font-size:13px;color:#cfdcd2;padding-left:2px}
 .settings .cf-select+label{display:block;margin-top:18px}
+
+/* Shot ratings and the closing sequence on clay */
+.result #comparison{color:var(--cf-ball);font-size:15px;font-weight:600;margin:12px 0 16px}
+.point-example{border-top:1px solid var(--line);padding-top:44px}
+.point-example .label{color:#994329;max-width:none}
+.point-example h2+p,.point-read p,.principles details p{margin-top:14px}
+.point-run{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:26px}
+.point-run button{display:grid;text-align:left;gap:5px;border:1px solid var(--line);border-radius:10px;padding:16px;color:var(--ink)}
+.point-run button:hover{border-color:var(--green)}
+.point-run button[aria-pressed=true]{background:var(--cf-night);color:white;border-color:var(--cf-night)}
+.point-run b{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:600}
+.point-run span{font-size:24px;letter-spacing:-.04em}
+.point-run small:first-child{font-weight:650;color:#994329}
+.point-run [aria-pressed=true] small:first-child{color:#ffbb93}
+.point-run [aria-pressed=true] span{color:var(--cf-ball)}
+.point-read{display:grid;grid-template-columns:2fr 1fr;gap:6%;margin-top:16px;padding:28px;background:#f6f3eb;border-radius:12px;align-items:center}
+.point-read h3{font-size:24px}
+.point-read dl{margin:0;font-variant-numeric:tabular-nums}
+.point-read :is(dt,dd):nth-child(-n+2){border:0}
+.point-read :is(dt,dd):nth-last-child(-n+2){font-weight:700}
+.principles{margin-top:44px}
+.principles h2{margin-bottom:20px}
+.principles details{border-top:1px solid var(--line);padding:20px 0}
+.principles summary{white-space:normal;justify-content:space-between;gap:16px;font-weight:600;font-size:18px}
+.principles p{max-width:76ch}
+.principles a{text-decoration:underline}
+.settings :is(#solo-style,#both-styles){margin-top:18px}
+@media(max-width:800px){
+  .point-run{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .point-run button{padding:10px}
+  .point-run small{font-size:12px}
+  .point-run b{font-size:16px}
+  .point-read{grid-template-columns:1fr;gap:12px;padding:20px}
+}
